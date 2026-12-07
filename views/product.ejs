@@ -1,0 +1,69 @@
+<%- include('partials/header') %>
+<section class="container section">
+  <nav class="crumbs"><a href="/catalogue">Catalogue</a><% if (product.category_name) { %> / <a href="/catalogue?categorie=<%= product.category_slug %>"><%= product.category_name %></a><% } %></nav>
+  <div class="product-detail">
+    <div class="product-detail-img">
+      <img src="<%= u.imageUrl(product.image) %>" alt="<%= product.name %>">
+    </div>
+    <div>
+      <h1><%= product.name %></h1>
+      <% if (product.on_quote) { %>
+      <div class="price price-lg">Sur devis</div>
+      <% if (product.description) { %><p class="desc"><%= product.description %></p><% } %>
+      <% if (!user) { %>
+        <p><a class="btn btn-lg" href="/connexion?next=<%= encodeURIComponent('/produit/' + product.slug) %>">Se connecter pour demander un devis</a></p>
+        <p class="muted small">Pas encore de compte ? <a href="/inscription">Créez-le en une minute</a> : votre devis arrive dans votre chat privé.</p>
+      <% } else { %>
+      <form method="post" action="/devis/<%= product.slug %>" class="form add-cart">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Votre projet (surface, dimensions, usage, délais…)
+          <textarea name="project" rows="5" maxlength="2000" required minlength="10" placeholder="Ex. : chalet habitable de 35 m², 2 chambres, terrain plat, pour le printemps"></textarea>
+        </label>
+        <div class="row2">
+          <label>Ville du terrain<input type="text" name="delivery_city" maxlength="80" required></label>
+          <label>Téléphone<input type="tel" name="contact_phone" value="<%= user.phone || '' %>" required></label>
+        </div>
+        <button class="btn btn-lg" type="submit">Demander mon devis gratuit</button>
+      </form>
+      <% } %>
+      <ul class="trust-list">
+        <li>Devis gratuit et sans engagement, établi par notre équipe.</li>
+        <li>Vous échangez plans, photos du terrain et questions dans votre chat privé.</li>
+        <li>Aucun paiement avant d'avoir accepté le devis.</li>
+      </ul>
+      <% } else { %>
+      <div class="price price-lg"><%= u.formatPrice(product.price) %> <span>/ <%= product.unit %></span></div>
+      <p class="stock">
+        <% if (product.stock === null) { %>Disponible sur commande — délai confirmé dans le chat.
+        <% } else if (product.stock > 0) { %>En stock : <strong><%= product.stock %> <%= product.unit %></strong>
+        <% } else { %><span class="danger">Rupture de stock</span><% } %>
+      </p>
+      <% if (product.description) { %><p class="desc"><%= product.description %></p><% } %>
+      <% if (product.stock === null || product.stock > 0) { %>
+      <form method="post" action="/panier/ajouter" class="add-cart">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="product_id" value="<%= product.id %>">
+        <label>Quantité (<%= product.unit %>)
+          <input type="number" name="quantity" min="<%= product.min_qty %>" <% if (product.stock !== null) { %>max="<%= product.stock %>"<% } %> value="<%= product.min_qty %>" required>
+        </label>
+        <button class="btn btn-lg" type="submit">Ajouter au panier</button>
+      </form>
+      <% if (product.min_qty > 1) { %><p class="muted small">Minimum de commande : <%= product.min_qty %> <%= product.unit %>.</p><% } %>
+      <% } %>
+      <ul class="trust-list">
+        <li>Prix TTC, sans frais cachés : seule la livraison s'ajoute, annoncée dans le chat.</li>
+        <li>Aucun paiement à la commande : vous payez après confirmation du total.</li>
+        <li>Un membre vérifié de notre équipe vous répond directement dans votre chat.</li>
+      </ul>
+      <div class="note">Les frais de livraison sont calculés selon le lieu et le volume, puis confirmés par notre équipe dans le chat de votre commande.</div>
+      <% } %>
+    </div>
+  </div>
+  <% if (related.length) { %>
+    <h2 class="section-title">Dans la même gamme</h2>
+    <div class="product-grid">
+      <% related.forEach(function (p) { %><%- include('partials/product-card', { p: p }) %><% }) %>
+    </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

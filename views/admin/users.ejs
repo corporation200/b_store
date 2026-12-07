@@ -1,0 +1,61 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <h1>Utilisateurs</h1>
+  <form method="get" class="toolbar">
+    <input type="search" name="q" value="<%= q %>" placeholder="Nom, e-mail, téléphone">
+    <button class="btn btn-sm" type="submit">Rechercher</button>
+  </form>
+  <div class="card">
+    <table class="table">
+      <thead><tr><th>Nom</th><th>Contact</th><th>Rôle</th><th>Commandes</th><th>Inscription</th><th>État</th><th></th></tr></thead>
+      <tbody>
+      <% users.forEach(function (x) { %>
+        <tr class="<%= x.blocked ? 'row-muted' : '' %>">
+          <td data-label="Nom"><strong><%= x.name %></strong></td>
+          <td data-label="Contact"><%= x.email %><div class="small muted"><%= x.phone %> · IP <%= x.last_ip || '—' %></div></td>
+          <td data-label="Rôle">
+            <% if (x.id === user.id) { %><%= x.role %><% } else { %>
+            <form method="post" action="/admin/utilisateurs/<%= x.id %>/role" class="inline">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <select name="role" data-autosubmit>
+                <option value="client" <%= x.role === 'client' ? 'selected' : '' %>>Client</option>
+                <option value="staff" <%= x.role === 'staff' ? 'selected' : '' %>>Personnel</option>
+                <option value="admin" <%= x.role === 'admin' ? 'selected' : '' %>>Admin</option>
+              </select>
+            </form>
+            <% } %>
+          </td>
+          <td data-label="Commandes"><%= x.nb_orders %></td>
+          <td data-label="Inscription"><%= u.formatDate(x.created_at, false) %></td>
+          <td data-label="État"><%= x.blocked ? 'Bloqué' + (x.blocked_reason ? ' (' + x.blocked_reason + ')' : '') : 'Actif' %></td>
+          <td class="right">
+            <% if (x.id !== user.id) { %>
+            <form method="post" action="/admin/utilisateurs/<%= x.id %>/bloquer" class="inline" data-confirm="<%= x.blocked ? 'Débloquer ce compte ?' : 'Bloquer ce compte ? Il sera déconnecté immédiatement.' %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <% if (!x.blocked) { %><input type="text" name="reason" placeholder="Motif" class="w-md"><% } %>
+              <button class="btn btn-sm <%= x.blocked ? '' : 'btn-danger' %>" type="submit"><%= x.blocked ? 'Débloquer' : 'Bloquer' %></button>
+            </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title">Ajouter un membre du personnel</h2>
+  <form method="post" action="/admin/utilisateurs/personnel" class="card pad form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="row3">
+      <label>Nom<input type="text" name="name" required></label>
+      <label>E-mail<input type="email" name="email" required></label>
+      <label>Téléphone<input type="tel" name="phone" required></label>
+    </div>
+    <div class="row2">
+      <label>Mot de passe (10 caractères min.)<input type="password" name="password" minlength="10" required autocomplete="new-password"></label>
+      <label>Rôle<select name="role"><option value="staff">Personnel (commandes, chat, produits)</option><option value="admin">Administrateur (tout)</option></select></label>
+    </div>
+    <button class="btn" type="submit">Créer le compte</button>
+  </form>
+</section>
+<%- include('../partials/footer') %>

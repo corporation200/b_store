@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<section class="container section narrow">
+  <h1>Mon compte</h1>
+  <% if (errors.length) { %><div class="flash flash-error"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+  <div class="card pad">
+    <form method="post" action="/compte" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>E-mail<input type="email" value="<%= user.email %>" disabled></label>
+      <label>Nom complet<input type="text" name="name" value="<%= user.name %>" required maxlength="80"></label>
+      <label>Téléphone<input type="tel" name="phone" value="<%= user.phone %>" required></label>
+      <fieldset>
+        <legend>Changer de mot de passe (facultatif)</legend>
+        <div class="row2">
+          <label>Mot de passe actuel<input type="password" name="current_password" autocomplete="current-password"></label>
+          <label>Nouveau mot de passe<input type="password" name="new_password" minlength="8" autocomplete="new-password"></label>
+        </div>
+      </fieldset>
+      <button class="btn" type="submit">Enregistrer</button>
+    </form>
+  </div>
+  <% if (!isStaff) { %><p><a href="/commandes">Voir mes commandes →</a></p><% } %>
+</section>
+<%- include('partials/footer') %>

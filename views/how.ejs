@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<section class="container section narrow prose">
+  <h1>Comment commander</h1>
+  <ol class="timeline">
+    <li><h3>Créez votre compte</h3><p>Nom, e-mail, téléphone et mot de passe. Vous pouvez remplir votre panier avant de vous inscrire.</p></li>
+    <li><h3>Remplissez votre panier</h3><p>Parcourez le <a href="/catalogue">catalogue</a> et choisissez les quantités. Les prix affichés sont hors livraison.</p></li>
+    <li><h3>Validez le formulaire de commande</h3><p>Indiquez le nom et le téléphone du contact, la livraison ou le retrait au dépôt, la ville / le quartier et la date souhaitée.</p></li>
+    <li><h3>Discutez dans le chat</h3><p>Vous êtes automatiquement redirigé vers le chat privé de votre commande. Notre personnel y confirme la disponibilité, le lieu exact, les frais de livraison et la date. Vous pouvez y envoyer une photo de l'accès au lieu de livraison.</p></li>
+    <li><h3>Payez en toute sécurité</h3><p>Les modalités officielles vous sont envoyées par message système. Le statut « Payé (vérifié) » s'affiche lorsque nous avons constaté la réception.</p></li>
+    <li><h3>Recevez votre bois</h3><p>Suivez le statut de votre commande en temps réel depuis « Mes commandes ».</p></li>
+  </ol>
+  <h2>Zones de livraison</h2>
+  <p class="pre"><%= settings.delivery_zones %></p>
+  <p><a class="btn" href="/catalogue">Commencer ma commande</a></p>
+</section>
+<%- include('partials/footer') %>

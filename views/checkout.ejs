@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+<section class="container section">
+  <h1>Finaliser la commande</h1>
+  <% if (errors.length) { %><div class="flash flash-error"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+  <div class="cart-layout">
+    <form method="post" action="/commande" class="card pad form" id="checkout-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2>Contact</h2>
+      <div class="row2">
+        <label>Nom du contact<input type="text" name="contact_name" value="<%= form.contact_name || '' %>" required maxlength="80"></label>
+        <label>Téléphone<input type="tel" name="contact_phone" value="<%= form.contact_phone || '' %>" required></label>
+      </div>
+      <h2>Réception</h2>
+      <div class="radio-cards">
+        <label class="radio-card"><input type="radio" name="delivery_mode" value="livraison" <%= form.delivery_mode !== 'retrait' ? 'checked' : '' %>><span><strong>Livraison</strong><small>Frais selon distance, fixés dans le chat</small></span></label>
+        <label class="radio-card"><input type="radio" name="delivery_mode" value="retrait" <%= form.delivery_mode === 'retrait' ? 'checked' : '' %>><span><strong>Retrait au dépôt</strong><small><%= settings.company_address || 'Adresse confirmée dans le chat' %></small></span></label>
+      </div>
+      <div data-delivery-fields>
+        <div class="row2">
+          <label>Ville / quartier<input type="text" name="delivery_city" value="<%= form.delivery_city || '' %>" maxlength="80"></label>
+          <label>Date souhaitée<input type="date" name="delivery_date_wish" value="<%= form.delivery_date_wish || '' %>"></label>
+        </div>
+        <label>Adresse ou repères (facultatif, peut être précisé dans le chat)<textarea name="delivery_address" rows="2" maxlength="300"><%= form.delivery_address || '' %></textarea></label>
+      </div>
+      <label>Remarques (accès camion, découpe souhaitée…)<textarea name="notes" rows="3" maxlength="1000"><%= form.notes || '' %></textarea></label>
+      <label class="check"><input type="checkbox" name="confirm" value="1" required> Je confirme ma commande. Je sais que le montant final et les modalités de paiement me seront confirmés dans le chat, par le personnel vérifié.</label>
+      <button class="btn btn-lg btn-block" type="submit">Valider et ouvrir le chat avec l'équipe</button>
+    </form>
+    <aside class="card pad summary">
+      <h2>Votre commande</h2>
+      <% items.forEach(function (it) { %>
+        <div class="sum-row"><span><%= it.quantity %> <%= it.product.unit %> × <%= it.product.name %></span><span><%= u.formatPrice(it.lineTotal) %></span></div>
+      <% }) %>
+      <div class="sum-row total"><span>Sous-total</span><strong><%= u.formatPrice(subtotal) %></strong></div>
+      <p class="small muted">+ frais de livraison éventuels, confirmés dans le chat.</p>
+      <a href="/panier" class="small">Modifier le panier</a>
+    </aside>
+  </div>
+</section>
+<%- include('partials/footer') %>

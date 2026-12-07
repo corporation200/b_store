@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<section class="container section narrow">
+  <h1>Catégories</h1>
+  <div class="card">
+    <table class="table">
+      <thead><tr><th>Ordre</th><th>Nom</th><th>Description</th><th>Produits</th><th></th></tr></thead>
+      <tbody>
+      <% categories.forEach(function (c) { %>
+        <tr>
+          <td colspan="4">
+            <form method="post" action="/admin/categories/<%= c.id %>/modifier" class="cat-edit">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="number" name="sort" value="<%= c.sort %>" aria-label="Ordre" class="w-sm">
+              <input type="text" name="name" value="<%= c.name %>" aria-label="Nom" required>
+              <input type="text" name="description" value="<%= c.description || '' %>" aria-label="Description">
+              <span class="muted small"><%= c.nb %> produit(s)</span>
+              <button class="btn btn-sm" type="submit">OK</button>
+            </form>
+          </td>
+          <td class="right">
+            <form method="post" action="/admin/categories/<%= c.id %>/supprimer" data-confirm="Supprimer cette catégorie ?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="icon-btn" type="submit" aria-label="Supprimer">✕</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <h2 class="section-title">Ajouter une catégorie</h2>
+  <form method="post" action="/admin/categories" class="card pad form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="row3">
+      <label>Nom<input type="text" name="name" required maxlength="80"></label>
+      <label>Description<input type="text" name="description" maxlength="300"></label>
+      <label>Ordre<input type="number" name="sort" value="0"></label>
+    </div>
+    <button class="btn" type="submit">Ajouter</button>
+  </form>
+</section>
+<%- include('../partials/footer') %>

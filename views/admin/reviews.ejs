@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <h1>Avis clients</h1>
+  <p class="muted">Seuls les clients dont la commande a été livrée peuvent laisser un avis (un par commande). Vous pouvez masquer un avis abusif, mais pas le modifier.</p>
+  <% if (!reviews.length) { %><div class="empty">Aucun avis pour l'instant. Ils apparaîtront après les premières livraisons.</div><% } else { %>
+  <div class="card">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Client</th><th>Note</th><th>Commentaire</th><th>Commande</th><th></th></tr></thead>
+      <tbody>
+      <% reviews.forEach(function (r) { %>
+        <tr class="<%= r.visible ? '' : 'row-muted' %>">
+          <td data-label="Date"><%= u.formatDate(r.created_at, false) %></td>
+          <td data-label="Client"><%= r.client_name %></td>
+          <td data-label="Note"><span class="stars"><%= '★'.repeat(r.rating) %><span><%= '★'.repeat(5 - r.rating) %></span></span></td>
+          <td data-label="Commentaire"><%= r.comment %></td>
+          <td data-label="Commande"><a href="/admin/commandes/<%= r.reference %>"><%= r.reference %></a></td>
+          <td class="right">
+            <form method="post" action="/admin/avis/<%= r.id %>/visibilite">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-sm btn-ghost-dark" type="submit"><%= r.visible ? 'Masquer' : 'Afficher' %></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

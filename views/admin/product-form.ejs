@@ -1,0 +1,37 @@
+<%- include('../partials/header') %>
+<section class="container section narrow">
+  <nav class="crumbs"><a href="/admin/produits">Produits</a> / <%= title %></nav>
+  <h1><%= title %></h1>
+  <% if (errors.length) { %><div class="flash flash-error"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
+  <form method="post" action="/admin/produits<%= product.id ? '/' + product.id : '' %>" enctype="multipart/form-data" class="card pad form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Nom<input type="text" name="name" value="<%= product.name || '' %>" required maxlength="120"></label>
+    <div class="row2">
+      <label>Catégorie
+        <select name="category_id">
+          <option value="">— Aucune —</option>
+          <% categories.forEach(function (c) { %><option value="<%= c.id %>" <%= product.category_id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+        </select>
+      </label>
+      <label>Unité de vente<input type="text" name="unit" value="<%= product.unit %>" list="units" required maxlength="20"></label>
+      <datalist id="units"><option value="stère"><option value="m³"><option value="m²"><option value="m"><option value="pièce"><option value="sac"><option value="pack"><option value="tonne"></datalist>
+    </div>
+    <div class="row3">
+      <label>Prix unitaire<input type="text" inputmode="decimal" name="price" value="<%= u.priceInput(product.price) %>" required></label>
+      <label>Stock (vide = sur commande)<input type="number" name="stock" min="0" value="<%= product.stock === null || product.stock === undefined ? '' : product.stock %>"></label>
+      <label>Quantité minimale<input type="number" name="min_qty" min="1" value="<%= product.min_qty %>"></label>
+    </div>
+    <label>Description<textarea name="description" rows="5" maxlength="3000"><%= product.description || '' %></textarea></label>
+    <div class="row2">
+      <label>Photo (JPG, PNG, WEBP — 5 Mo max)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+      <% if (product.image) { %>
+        <div><img class="thumb-lg" src="<%= u.imageUrl(product.image, 'sm') %>" alt=""><label class="check small"><input type="checkbox" name="remove_image" value="1"> Retirer la photo</label></div>
+      <% } %>
+    </div>
+    <label class="check"><input type="checkbox" name="active" value="1" <%= product.active ? 'checked' : '' %>> En ligne (visible dans le catalogue)</label>
+    <label class="check"><input type="checkbox" name="featured" value="1" <%= product.featured ? 'checked' : '' %>> Produit phare (page d'accueil)</label>
+    <label class="check"><input type="checkbox" name="on_quote" value="1" <%= product.on_quote ? 'checked' : '' %>> Sur devis (pas de prix affiché ni de panier : le client décrit son projet et reçoit un devis dans le chat)</label>
+    <button class="btn btn-lg" type="submit">Enregistrer</button>
+  </form>
+</section>
+<%- include('../partials/footer') %>

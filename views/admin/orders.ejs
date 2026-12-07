@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <h1>Commandes</h1>
+  <form method="get" class="toolbar">
+    <select name="statut" aria-label="Statut">
+      <option value="">Tous les statuts</option>
+      <% Object.keys(u.ORDER_STATUSES).forEach(function (k) { %><option value="<%= k %>" <%= status === k ? 'selected' : '' %>><%= u.ORDER_STATUSES[k] %></option><% }) %>
+    </select>
+    <input type="search" name="q" value="<%= q %>" placeholder="Référence, client, e-mail, téléphone">
+    <button class="btn btn-sm" type="submit">Filtrer</button>
+  </form>
+  <% if (!orders.length) { %><div class="empty">Aucune commande.</div><% } else { %>
+  <div class="card">
+    <table class="table">
+      <thead><tr><th>Référence</th><th>Date</th><th>Client</th><th>Statut</th><th>Paiement</th><th class="right">Total</th><th>Suivi par</th><th></th></tr></thead>
+      <tbody>
+      <% orders.forEach(function (o) { %>
+        <tr class="<%= o.unread ? 'row-unread' : '' %>">
+          <td data-label="Référence"><strong><%= o.reference %></strong><% if (o.is_quote) { %> <span class="tag tag-inline">Devis</span><% } %></td>
+          <td data-label="Date"><%= u.formatDate(o.created_at) %></td>
+          <td data-label="Client"><%= o.client_name %><div class="small muted"><%= o.client_email %></div></td>
+          <td data-label="Statut"><span class="status status-<%= o.status %>"><%= u.ORDER_STATUSES[o.status] %></span></td>
+          <td data-label="Paiement"><span class="pay pay-<%= o.payment_status %>"><%= u.PAYMENT_STATUSES[o.payment_status] %></span></td>
+          <td data-label="Total" class="right"><%= o.is_quote && !o.total ? 'À chiffrer' : u.formatPrice(o.total) %></td>
+          <td data-label="Suivi par"><%= o.staff_name || '—' %></td>
+          <td class="right"><a class="btn btn-sm" href="/admin/commandes/<%= o.reference %>">Ouvrir<% if (o.unread) { %> <span class="badge badge-light"><%= o.unread %></span><% } %></a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

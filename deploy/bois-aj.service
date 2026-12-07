@@ -1,0 +1,20 @@
+# /etc/systemd/system/bois-aj.service  (alternative à Docker)
+[Unit]
+Description=Bois AJ - site de vente de bois
+After=network.target
+
+[Service]
+Type=simple
+User=boisaj
+WorkingDirectory=/opt/bois-aj
+EnvironmentFile=/opt/bois-aj/.env
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/bois-aj/data
+
+[Install]
+WantedBy=multi-user.target

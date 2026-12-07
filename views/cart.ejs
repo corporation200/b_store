@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+<section class="container section">
+  <h1>Mon panier</h1>
+  <% if (!items.length) { %>
+    <div class="empty">Votre panier est vide. <a href="/catalogue">Parcourir le catalogue</a></div>
+  <% } else { %>
+  <div class="cart-layout">
+    <div class="card">
+      <table class="table cart-table">
+        <thead><tr><th>Produit</th><th>Prix</th><th>Quantité</th><th class="right">Total</th><th></th></tr></thead>
+        <tbody>
+        <% items.forEach(function (it) { %>
+          <tr>
+            <td data-label="Produit"><a href="/produit/<%= it.product.slug %>"><%= it.product.name %></a><% if (it.adjusted) { %><div class="small warn">Quantité ajustée au stock / minimum</div><% } %></td>
+            <td data-label="Prix"><%= u.formatPrice(it.product.price) %> / <%= it.product.unit %></td>
+            <td data-label="Quantité">
+              <form method="post" action="/panier/modifier" class="qty-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="product_id" value="<%= it.product.id %>">
+                <input type="number" name="quantity" value="<%= it.quantity %>" min="<%= it.product.min_qty %>" <% if (it.product.stock !== null) { %>max="<%= it.product.stock %>"<% } %> aria-label="Quantité">
+                <button class="btn btn-sm btn-ghost-dark" type="submit">↻</button>
+              </form>
+            </td>
+            <td data-label="Total" class="right"><strong><%= u.formatPrice(it.lineTotal) %></strong></td>
+            <td>
+              <form method="post" action="/panier/retirer">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="product_id" value="<%= it.product.id %>">
+                <button class="icon-btn" type="submit" aria-label="Retirer">✕</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <aside class="card pad summary">
+      <h2>Récapitulatif</h2>
+      <div class="sum-row"><span>Sous-total</span><strong><%= u.formatPrice(subtotal) %></strong></div>
+      <div class="sum-row muted"><span>Livraison</span><span>fixée dans le chat</span></div>
+      <a href="/commande" class="btn btn-lg btn-block">Passer commande</a>
+      <p class="small muted">Aucun paiement maintenant : tout est confirmé avec notre équipe dans le chat.</p>
+    </aside>
+  </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

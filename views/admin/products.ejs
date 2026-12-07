@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <div class="section-head"><h1>Produits</h1><a class="btn" href="/admin/produits/nouveau">+ Nouveau produit</a></div>
+  <div class="card">
+    <table class="table">
+      <thead><tr><th></th><th>Produit</th><th>Catégorie</th><th class="right">Prix</th><th class="right">Stock</th><th>État</th><th></th></tr></thead>
+      <tbody>
+      <% products.forEach(function (p) { %>
+        <tr class="<%= p.active ? '' : 'row-muted' %>">
+          <td><img class="thumb" src="<%= u.imageUrl(p.image, 'sm') %>" alt=""></td>
+          <td data-label="Produit"><strong><%= p.name %></strong><% if (p.featured) { %> <span class="tag tag-inline">Phare</span><% } %></td>
+          <td data-label="Catégorie"><%= p.category_name || '—' %></td>
+          <td data-label="Prix" class="right"><%= u.formatPrice(p.price) %> / <%= p.unit %></td>
+          <td data-label="Stock" class="right"><%= p.stock === null ? 'sur commande' : p.stock %></td>
+          <td data-label="État"><%= p.active ? 'En ligne' : 'Masqué' %></td>
+          <td class="right nowrap">
+            <a class="btn btn-sm" href="/admin/produits/<%= p.id %>/modifier">Modifier</a>
+            <form method="post" action="/admin/produits/<%= p.id %>/supprimer" class="inline" data-confirm="Supprimer ce produit ?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="icon-btn" type="submit" aria-label="Supprimer">✕</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('../partials/footer') %>

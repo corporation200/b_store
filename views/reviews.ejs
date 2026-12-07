@@ -1,0 +1,21 @@
+<%- include('partials/header') %>
+<section class="container section narrow">
+  <p class="kicker dark">100 % vérifiés</p>
+  <h1 class="display">Avis de nos clients</h1>
+  <p class="muted">Chaque avis est laissé par le client lui-même, depuis son espace, après la livraison réelle de sa commande. Nous ne pouvons ni écrire, ni modifier un avis.</p>
+  <% if (!stats.n) { %>
+    <div class="reviews-empty"><span class="stars big">★★★★★</span><p><strong>Aucun avis pour le moment.</strong> Les premiers apparaîtront après nos premières livraisons via le site.</p></div>
+  <% } else { %>
+    <div class="score" style="margin:24px 0"><strong><%= String(stats.avg).replace('.', ',') %></strong><span class="stars big"><%= '★'.repeat(Math.round(stats.avg)) %><span><%= '★'.repeat(5 - Math.round(stats.avg)) %></span></span><small><%= stats.n %> avis vérifiés</small></div>
+    <div class="reviews">
+      <% reviews.forEach(function (r) { %>
+        <figure class="review">
+          <span class="stars"><%= '★'.repeat(r.rating) %><span><%= '★'.repeat(5 - r.rating) %></span></span>
+          <blockquote><%= r.comment %></blockquote>
+          <figcaption><strong><%= r.name %></strong><% if (r.city) { %> · <%= r.city %><% } %> · <%= u.formatDate(r.created_at, false) %><span class="verified-sm">✔ Achat vérifié</span></figcaption>
+        </figure>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

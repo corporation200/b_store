@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<section class="container section narrow">
+  <h1>Paramètres</h1>
+  <form method="post" action="/admin/parametres" class="card pad form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2>Coordonnées officielles</h2>
+    <div class="row2">
+      <label>Téléphone<input type="text" name="company_phone" value="<%= settings.company_phone %>"></label>
+      <label>E-mail<input type="text" name="company_email" value="<%= settings.company_email %>"></label>
+    </div>
+    <label>Adresse du dépôt<input type="text" name="company_address" value="<%= settings.company_address %>"></label>
+    <label>Horaires<input type="text" name="opening_hours" value="<%= settings.opening_hours %>"></label>
+    <h2>Livraison &amp; paiement</h2>
+    <label>Zones de livraison<textarea name="delivery_zones" rows="3"><%= settings.delivery_zones %></textarea></label>
+    <label>Modalités de paiement officielles (envoyées au client par message système)<textarea name="payment_instructions" rows="7"><%= settings.payment_instructions %></textarea></label>
+    <label>Bandeau de sécurité affiché dans le chat client<textarea name="security_notice" rows="3"><%= settings.security_notice %></textarea></label>
+    <button class="btn btn-lg" type="submit">Enregistrer</button>
+  </form>
+</section>
+<%- include('../partials/footer') %>

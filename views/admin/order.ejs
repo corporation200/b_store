@@ -1,0 +1,131 @@
+<%- include('../partials/header') %>
+<section class="container section chat-page">
+  <nav class="crumbs"><a href="/admin/commandes">Commandes</a> / <%= order.reference %></nav>
+  <div class="chat-layout chat-layout-admin">
+    <div class="card chat-card">
+      <div class="chat-head">
+        <div>
+          <div class="eyebrow">Client : <%= client.name %></div>
+          <h1 class="h2">Commande <%= order.reference %></h1>
+        </div>
+        <span class="status status-<%= order.status %>" data-status><%= u.ORDER_STATUSES[order.status] %></span>
+      </div>
+      <div class="chat-messages" id="messages" data-ref="<%= order.reference %>" data-user-id="<%= user.id %>" data-staff="1">
+        <% messages.forEach(function (m) { %><%- include('../partials/message', { m: m }) %><% }) %>
+      </div>
+      <div class="typing" id="typing" hidden></div>
+      <% if (closed) { %>
+        <div class="chat-closed">Discussion clôturée (commande <%= u.ORDER_STATUSES[order.status].toLowerCase() %>).</div>
+      <% } else { %>
+      <form class="chat-form" id="chat-form" autocomplete="off">
+        <label class="attach" title="Envoyer une photo">
+          <input type="file" id="chat-file" accept="image/jpeg,image/png,image/webp" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"/></svg>
+          <span class="sr-only">Joindre une photo</span>
+        </label>
+        <textarea id="chat-input" rows="1" maxlength="2000" placeholder="Répondre au client…" aria-label="Message"></textarea>
+        <button class="btn" type="submit">Envoyer</button>
+      </form>
+      <% } %>
+      <div class="chat-status small muted" id="chat-status"></div>
+    </div>
+
+    <aside class="order-side">
+      <div class="card pad">
+        <h2 class="h3">Vigilance anti-fraude</h2>
+        <ul class="risks">
+          <% risks.forEach(function (r) { %><li class="risk risk-<%= r.level %>"><%= r.text %></li><% }) %>
+        </ul>
+        <p class="small muted">Client inscrit le <%= u.formatDate(client.created_at) %> · IP commande : <%= order.ip || '—' %></p>
+        <p class="small">✉ <%= client.email %> · ☎ <%= client.phone %></p>
+      </div>
+
+      <div class="card pad">
+        <h2 class="h3">Gestion</h2>
+        <p class="small">Suivi par : <strong><%= staffName || 'personne' %></strong></p>
+        <% if (order.assigned_staff_id !== user.id && !closed) { %>
+        <form method="post" action="/admin/commandes/<%= order.reference %>/assigner">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-sm btn-block" type="submit">Prendre en charge</button>
+        </form>
+        <% } %>
+
+        <form method="post" action="/admin/commandes/<%= order.reference %>/statut" class="form compact">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label>Statut
+            <select name="status">
+              <% Object.keys(u.ORDER_STATUSES).forEach(function (k) { %><option value="<%= k %>" <%= order.status === k ? 'selected' : '' %>><%= u.ORDER_STATUSES[k] %></option><% }) %>
+            </select>
+          </label>
+          <% if (order.payment_status !== 'paye') { %>
+          <label class="check small"><input type="checkbox" name="force" value="1"> Livrer sans paiement préalable (paiement à la livraison convenu)</label>
+          <% } %>
+          <button class="btn btn-sm" type="submit">Mettre à jour</button>
+        </form>
+
+        <form method="post" action="/admin/commandes/<%= order.reference %>/paiement" class="form compact">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label>Paiement
+            <select name="payment_status">
+              <% Object.keys(u.PAYMENT_STATUSES).forEach(function (k) { %><option value="<%= k %>" <%= order.payment_status === k ? 'selected' : '' %>><%= u.PAYMENT_STATUSES[k] %></option><% }) %>
+            </select>
+          </label>
+          <label class="check small"><input type="checkbox" name="verified" value="1"> J'ai vérifié la réception des fonds sur le compte / la caisse de l'entreprise</label>
+          <button class="btn btn-sm" type="submit">Enregistrer le paiement</button>
+        </form>
+
+        <form method="post" action="/admin/commandes/<%= order.reference %>/instructions-paiement">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-sm btn-ghost-dark btn-block" type="submit">Envoyer les modalités de paiement officielles</button>
+        </form>
+      </div>
+
+      <div class="card pad">
+        <h2 class="h3"><%= order.is_quote ? 'Devis' : 'Montant' %></h2>
+        <% items.forEach(function (it) { %>
+          <div class="sum-row"><span><%= it.quantity %> <%= it.unit %> × <%= it.product_name %></span><span><%= order.is_quote && !it.line_total ? 'À chiffrer' : u.formatPrice(it.line_total) %></span></div>
+        <% }) %>
+        <div class="sum-row"><span>Livraison</span><span data-fee><%= u.formatPrice(order.delivery_fee) %></span></div>
+        <div class="sum-row total"><span>Total</span><strong data-total><%= order.is_quote && !order.total ? 'À chiffrer' : u.formatPrice(order.total) %></strong></div>
+        <div class="sum-row"><span>Paiement</span><span class="pay pay-<%= order.payment_status %>" data-pay><%= u.PAYMENT_STATUSES[order.payment_status] %></span></div>
+        <% if (order.is_quote && order.payment_status !== 'paye' && !closed) { %>
+        <form method="post" action="/admin/commandes/<%= order.reference %>/devis" class="form compact">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label>Montant du devis TTC (<%= currency %>)<input type="text" inputmode="decimal" name="quote_amount" value="<%= order.subtotal ? u.priceInput(order.subtotal) : '' %>" required></label>
+          <label>Détail envoyé au client (facultatif)<textarea name="quote_detail" rows="3" maxlength="2000" placeholder="Fabrication, matériaux, montage, délais…"></textarea></label>
+          <button class="btn btn-sm" type="submit">Envoyer le devis</button>
+        </form>
+        <% } %>
+        <% if (order.payment_status !== 'paye' && !closed) { %>
+        <form method="post" action="/admin/commandes/<%= order.reference %>/frais" class="form compact inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label>Frais de livraison (<%= currency %>)<input type="text" inputmode="decimal" name="delivery_fee" value="<%= u.priceInput(order.delivery_fee) %>"></label>
+          <button class="btn btn-sm" type="submit">Fixer</button>
+        </form>
+        <% } %>
+      </div>
+
+      <div class="card pad">
+        <h2 class="h3"><%= order.delivery_mode === 'retrait' ? 'Retrait au dépôt' : 'Livraison' %></h2>
+        <p class="small">Contact : <%= order.contact_name %> — <%= order.contact_phone %></p>
+        <% if (order.notes) { %><p class="small muted pre"><%= order.notes %></p><% } %>
+        <form method="post" action="/admin/commandes/<%= order.reference %>/livraison" class="form compact">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label>Ville / quartier<input type="text" name="delivery_city" value="<%= order.delivery_city || '' %>"></label>
+          <label>Adresse / repères<textarea name="delivery_address" rows="2"><%= order.delivery_address || '' %></textarea></label>
+          <label>Date<input type="date" name="delivery_date_wish" value="<%= order.delivery_date_wish || '' %>"></label>
+          <button class="btn btn-sm" type="submit">Confirmer au client</button>
+        </form>
+      </div>
+
+      <details class="card pad">
+        <summary><strong>Historique (<%= events.length %>)</strong></summary>
+        <ul class="events small">
+          <% events.forEach(function (e) { %><li><span class="muted"><%= u.formatDate(e.created_at) %></span> · <%= e.actor_name || 'Système' %> · <%= e.detail || e.action %></li><% }) %>
+        </ul>
+      </details>
+    </aside>
+  </div>
+</section>
+<% locals.chatPage = true %>
+<%- include('../partials/footer') %>

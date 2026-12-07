@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<section class="container section narrow prose">
+  <h1>Sécurité &amp; prévention des arnaques</h1>
+  <p class="lead">Des escrocs se font parfois passer pour des vendeurs de bois. Voici comment reconnaître notre équipe et commander en toute sécurité.</p>
+
+  <h2>Nos engagements</h2>
+  <ul class="checks">
+    <li><strong>Tout passe par votre chat de commande.</strong> Notre personnel vous répond uniquement dans le chat lié à votre commande sur ce site.</li>
+    <li><strong>Badge « ✔ Personnel vérifié ».</strong> Il est attribué par le système, impossible à imiter par un autre utilisateur.</li>
+    <li><strong>Aucun paiement avant confirmation.</strong> Le montant total (produits + livraison) vous est confirmé dans le chat avant tout règlement.</li>
+    <li><strong>Paiement uniquement aux coordonnées officielles</strong> de l'entreprise, transmises par message système dans votre chat.</li>
+    <li><strong>Jamais</strong> de paiement par carte cadeau, crypto-monnaie, mandat cash ou sur le compte personnel d'un employé.</li>
+    <li><strong>Jamais</strong> nous ne vous demanderons votre mot de passe ou un code reçu par SMS.</li>
+  </ul>
+
+  <h2>Modalités de paiement officielles</h2>
+  <div class="note pre"><%= settings.payment_instructions %></div>
+
+  <h2>Un doute ?</h2>
+  <p>Contactez-nous via nos coordonnées officielles<% var off = [settings.company_phone, settings.company_email].filter(Boolean); %><% if (off.length) { %> : <strong><%= off.join(' — ') %></strong><% } else { %>, ou directement dans le chat de votre commande<% } %>. Indiquez toujours la référence de votre commande (ex. <code>AJ-251121-XXXXXX</code>).</p>
+
+  <h2>Ce que nous faisons de notre côté</h2>
+  <p>Comptes obligatoires, vérification des paiements sur nos relevés (jamais sur une simple capture d'écran), historique complet de chaque commande, limitation des commandes en attente et blocage des comptes frauduleux.</p>
+</section>
+<%- include('partials/footer') %>

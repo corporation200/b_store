@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<section class="container section">
+  <h1>Crédits photos et vidéos</h1>
+  <p class="muted">Les photos et vidéos d'illustration proviennent de Wikimedia Commons et sont utilisées selon leurs licences libres. Cliquez sur « source » pour voir l'œuvre originale et le texte complet de la licence.</p>
+  <h2 class="section-title">Vidéos</h2>
+  <div class="credits-list">
+    <% credits.videos.forEach(function (c) { %>
+      <div class="credit"><img src="<%= c.file %>" alt="" loading="lazy"><div><strong><%= c.title %></strong><br>Auteur : <%= c.author %><br>Licence : <%= c.license %><br><span class="muted"><%= c.note %></span><br><a href="<%= c.source %>" target="_blank" rel="noopener">source</a></div></div>
+    <% }) %>
+  </div>
+  <h2 class="section-title" style="margin-top:32px">Photos</h2>
+  <div class="credits-list">
+    <% credits.photos.forEach(function (c) { %>
+      <div class="credit"><img src="<%= c.file %>" alt="" loading="lazy"><div><strong><%= c.title %></strong><br>Auteur : <%= c.author %><br>Licence : <%= c.license %> — redimensionnée<br><a href="<%= c.source %>" target="_blank" rel="noopener">source</a></div></div>
+    <% }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>

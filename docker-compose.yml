@@ -1,0 +1,13 @@
+services:
+  bois-aj:
+    build: .
+    container_name: bois-aj
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      DATA_DIR: /app/data
+    ports:
+      - "127.0.0.1:3000:3000"   # accessible uniquement via Nginx sur le VPS
+    volumes:
+      - ./data:/app/data

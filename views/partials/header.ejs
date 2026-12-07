@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' · ' : '' %><%= siteName %></title>
+  <meta name="description" content="<%= siteName %> : vente de bois de chauffage, bois de construction, planches et poutres. Commande en ligne et suivi avec notre équipe.">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <meta name="csrf-token" content="<%= csrfToken %>">
+</head>
+<body class="<%= currentPath.startsWith('/admin') ? 'is-admin' : '' %> <%= locals.isHome ? 'home' : '' %>">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">
+      <img src="/static/img/logo.svg" alt="" width="36" height="36">
+      <span><%= siteName %></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="nav" class="nav">
+      <% if (currentPath.startsWith('/admin')) { %>
+        <a href="/admin" class="<%= currentPath === '/admin' ? 'active' : '' %>">Tableau de bord</a>
+        <a href="/admin/commandes" class="<%= currentPath.startsWith('/admin/commandes') ? 'active' : '' %>">Commandes<% if (unread) { %> <span class="badge" data-unread><%= unread %></span><% } %></a>
+        <a href="/admin/produits" class="<%= currentPath.startsWith('/admin/produits') ? 'active' : '' %>">Produits</a>
+        <a href="/admin/avis" class="<%= currentPath.startsWith('/admin/avis') ? 'active' : '' %>">Avis</a>
+        <a href="/admin/categories" class="<%= currentPath.startsWith('/admin/categories') ? 'active' : '' %>">Catégories</a>
+        <% if (user.role === 'admin') { %>
+          <a href="/admin/utilisateurs" class="<%= currentPath.startsWith('/admin/utilisateurs') ? 'active' : '' %>">Utilisateurs</a>
+          <a href="/admin/parametres" class="<%= currentPath.startsWith('/admin/parametres') ? 'active' : '' %>">Paramètres</a>
+        <% } %>
+        <a href="/">Voir le site</a>
+      <% } else { %>
+        <a href="/catalogue" class="<%= currentPath.startsWith('/catalogue') || currentPath.startsWith('/produit') ? 'active' : '' %>">Catalogue</a>
+        <a href="/comment-ca-marche" class="<%= currentPath === '/comment-ca-marche' ? 'active' : '' %>">Comment commander</a>
+        <a href="/avis" class="<%= currentPath === '/avis' ? 'active' : '' %>">Avis</a>
+        <a href="/securite" class="<%= currentPath === '/securite' ? 'active' : '' %>">Sécurité</a>
+        <% if (user && isStaff) { %>
+          <a href="/admin" class="nav-strong">Espace personnel<% if (unread) { %> <span class="badge"><%= unread %></span><% } %></a>
+        <% } else if (user) { %>
+          <a href="/commandes" class="<%= currentPath.startsWith('/commandes') ? 'active' : '' %>">Mes commandes<% if (unread) { %> <span class="badge"><%= unread %></span><% } %></a>
+        <% } %>
+        <a href="/panier" class="cart-link <%= currentPath === '/panier' ? 'active' : '' %>" aria-label="Panier">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+          Panier<% if (cartCount) { %> <span class="badge"><%= cartCount %></span><% } %>
+        </a>
+      <% } %>
+      <% if (user) { %>
+        <a href="/compte" class="<%= currentPath === '/compte' ? 'active' : '' %>">Mon compte</a>
+        <form method="post" action="/deconnexion" class="inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="linklike">Déconnexion</button>
+        </form>
+      <% } else { %>
+        <a href="/connexion" class="<%= currentPath === '/connexion' ? 'active' : '' %>">Connexion</a>
+        <a href="/inscription" class="btn btn-sm">Créer un compte</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<main id="contenu">
+<% if (flash.length) { %>
+  <div class="container flash-wrap">
+    <% flash.forEach(function (f) { %>
+      <div class="flash flash-<%= f.type %>" role="status"><%= f.message %></div>
+    <% }) %>
+  </div>
+<% } %>

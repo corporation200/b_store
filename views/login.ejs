@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<section class="container section auth">
+  <div class="card auth-card">
+    <h1>Connexion</h1>
+    <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+    <form method="post" action="/connexion" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="next" value="<%= next %>">
+      <label>E-mail<input type="email" name="email" value="<%= email %>" required autocomplete="email" autofocus></label>
+      <label>Mot de passe<input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn btn-lg btn-block" type="submit">Se connecter</button>
+    </form>
+    <p class="center muted">Pas encore de compte ? <a href="/inscription<%= next ? '?next=' + encodeURIComponent(next) : '' %>">Créer un compte</a></p>
+    <p class="center small muted">Mot de passe oublié ? <%= settings.company_phone ? 'Contactez-nous au ' + settings.company_phone + '.' : (settings.company_email ? 'Écrivez-nous à ' + settings.company_email + '.' : 'Contactez notre équipe.') %></p>
+  </div>
+</section>
+<%- include('partials/footer') %>

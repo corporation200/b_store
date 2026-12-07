@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+<section class="container section">
+  <div class="page-head">
+    <h1><%= current ? current.name : 'Catalogue' %></h1>
+    <% if (current && current.description) { %><p class="muted"><%= current.description %></p><% } %>
+  </div>
+  <div class="catalogue-layout">
+    <aside class="filters">
+      <form method="get" action="/catalogue" class="search">
+        <% if (current) { %><input type="hidden" name="categorie" value="<%= current.slug %>"><% } %>
+        <input type="search" name="q" value="<%= q %>" placeholder="Rechercher un produit…" aria-label="Rechercher">
+        <button class="btn btn-sm" type="submit">OK</button>
+      </form>
+      <nav class="cat-list">
+        <a href="/catalogue" class="<%= !current ? 'active' : '' %>">Tous les produits</a>
+        <% categories.forEach(function (c) { %>
+          <a href="/catalogue?categorie=<%= c.slug %>" class="<%= current && current.id === c.id ? 'active' : '' %>"><%= c.name %></a>
+        <% }) %>
+      </nav>
+    </aside>
+    <div>
+      <% if (!products.length) { %>
+        <div class="empty">Aucun produit ne correspond à votre recherche.</div>
+      <% } else { %>
+        <div class="product-grid">
+          <% products.forEach(function (p) { %><%- include('partials/product-card', { p: p }) %><% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

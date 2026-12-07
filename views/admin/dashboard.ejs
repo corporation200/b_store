@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <h1>Tableau de bord</h1>
+  <div class="stats">
+    <a class="stat" href="/admin/commandes?statut=nouvelle"><span class="stat-n"><%= stats.nouvelles %></span><span>Nouvelles commandes</span></a>
+    <a class="stat" href="/admin/commandes?statut=en_discussion"><span class="stat-n"><%= stats.discussion %></span><span>En discussion</span></a>
+    <a class="stat" href="/admin/commandes?statut=confirmee"><span class="stat-n"><%= stats.aLivrer %></span><span>À livrer / en livraison</span></a>
+    <div class="stat"><span class="stat-n"><%= u.formatPrice(stats.ventesMois) %></span><span>Encaissé ce mois</span></div>
+    <% if (user.role === 'admin') { %><a class="stat" href="/admin/utilisateurs"><span class="stat-n"><%= stats.clients %></span><span>Clients inscrits</span></a><% } %>
+  </div>
+  <h2 class="section-title">Commandes en cours</h2>
+  <% if (!waiting.length) { %><div class="empty">Aucune commande en cours.</div><% } else { %>
+  <div class="card">
+    <table class="table">
+      <thead><tr><th>Référence</th><th>Client</th><th>Statut</th><th>Paiement</th><th class="right">Total</th><th>Activité</th><th></th></tr></thead>
+      <tbody>
+      <% waiting.forEach(function (o) { %>
+        <tr class="<%= o.unread ? 'row-unread' : '' %>">
+          <td data-label="Référence"><strong><%= o.reference %></strong></td>
+          <td data-label="Client"><%= o.client_name %></td>
+          <td data-label="Statut"><span class="status status-<%= o.status %>"><%= u.ORDER_STATUSES[o.status] %></span></td>
+          <td data-label="Paiement"><span class="pay pay-<%= o.payment_status %>"><%= u.PAYMENT_STATUSES[o.payment_status] %></span></td>
+          <td data-label="Total" class="right"><%= u.formatPrice(o.total) %></td>
+          <td data-label="Activité"><%= u.formatDate(o.updated_at) %></td>
+          <td class="right"><a class="btn btn-sm" href="/admin/commandes/<%= o.reference %>">Ouvrir<% if (o.unread) { %> <span class="badge badge-light"><%= o.unread %></span><% } %></a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

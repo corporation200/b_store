@@ -1,0 +1,12 @@
+<% var mine = m.senderId && user && m.senderId === user.id; %>
+<div class="msg <%= m.kind === 'system' ? 'msg-system' : (mine ? 'msg-mine' : 'msg-other') %> <%= m.senderRole === 'staff' || m.senderRole === 'admin' ? 'msg-staff' : '' %>" data-id="<%= m.id %>">
+  <% if (m.kind !== 'system') { %>
+    <div class="msg-meta">
+      <strong><%= m.senderName %></strong>
+      <% if (m.senderRole === 'staff' || m.senderRole === 'admin') { %><span class="verified" title="Membre du personnel vérifié">✔ Personnel vérifié</span><% } %>
+    </div>
+  <% } %>
+  <% if (m.attachment) { %><a href="<%= m.attachment %>" target="_blank" rel="noopener"><img class="msg-img" src="<%= m.attachment %>" alt="Pièce jointe"></a><% } %>
+  <% if (m.body) { %><div class="msg-body"><%= m.body %></div><% } %>
+  <time class="msg-time" datetime="<%= m.createdAt %>"><%= u.formatDate(m.createdAt) %></time>
+</div>

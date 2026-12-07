@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<section class="container section">
+  <h1>Mes commandes</h1>
+  <% if (!orders.length) { %>
+    <div class="empty">Vous n'avez pas encore passé de commande. <a href="/catalogue">Voir le catalogue</a></div>
+  <% } else { %>
+  <div class="card">
+    <table class="table">
+      <thead><tr><th>Référence</th><th>Date</th><th>Statut</th><th>Paiement</th><th class="right">Total</th><th></th></tr></thead>
+      <tbody>
+      <% orders.forEach(function (o) { %>
+        <tr>
+          <td data-label="Référence"><strong><%= o.reference %></strong><% if (o.is_quote) { %> <span class="tag tag-inline">Devis</span><% } %></td>
+          <td data-label="Date"><%= u.formatDate(o.created_at) %></td>
+          <td data-label="Statut"><span class="status status-<%= o.status %>"><%= u.ORDER_STATUSES[o.status] %></span></td>
+          <td data-label="Paiement"><span class="pay pay-<%= o.payment_status %>"><%= u.PAYMENT_STATUSES[o.payment_status] %></span></td>
+          <td data-label="Total" class="right"><%= o.is_quote && !o.total ? 'Sur devis' : u.formatPrice(o.total) %></td>
+          <td class="right"><a class="btn btn-sm" href="/commandes/<%= o.reference %>">Ouvrir le chat<% if (o.unread) { %> <span class="badge badge-light"><%= o.unread %></span><% } %></a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('partials/footer') %>
