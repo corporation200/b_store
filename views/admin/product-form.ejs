@@ -9,7 +9,7 @@
     <div class="row2">
       <label>Catégorie
         <select name="category_id">
-          <option value="">— Aucune —</option>
+          <option value="">Aucune</option>
           <% categories.forEach(function (c) { %><option value="<%= c.id %>" <%= product.category_id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
         </select>
       </label>
@@ -21,9 +21,10 @@
       <label>Stock (vide = sur commande)<input type="number" name="stock" min="0" value="<%= product.stock === null || product.stock === undefined ? '' : product.stock %>"></label>
       <label>Quantité minimale<input type="number" name="min_qty" min="1" value="<%= product.min_qty %>"></label>
     </div>
-    <label>Description<textarea name="description" rows="5" maxlength="3000"><%= product.description || '' %></textarea></label>
+    <label>Description<textarea name="description" rows="10" maxlength="3000"><%= product.description || '' %></textarea></label>
+    <p class="small muted">Astuce : une ligne « • Puissance : 8 kW » devient une ligne du tableau de caractéristiques ; une ligne terminée par « : » devient un petit titre.</p>
     <div class="row2">
-      <label>Photo (JPG, PNG, WEBP — 5 Mo max)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+      <label>Photo (JPG, PNG, WEBP, 5 Mo max). Idéalement une vraie photo de votre stock, au format paysage<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
       <% if (product.image) { %>
         <div><img class="thumb-lg" src="<%= u.imageUrl(product.image, 'sm') %>" alt=""><label class="check small"><input type="checkbox" name="remove_image" value="1"> Retirer la photo</label></div>
       <% } %>

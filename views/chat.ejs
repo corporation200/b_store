@@ -43,7 +43,7 @@
       <div class="card pad">
         <h2 class="h3"><%= order.delivery_mode === 'retrait' ? 'Retrait au dépôt' : 'Livraison' %></h2>
         <p class="small">
-          Contact : <%= order.contact_name %> — <%= order.contact_phone %><br>
+          Contact : <%= order.contact_name %>, <%= order.contact_phone %><br>
           <% if (order.delivery_mode === 'livraison') { %>Lieu : <%= [order.delivery_address, order.delivery_city].filter(Boolean).join(', ') || 'à préciser' %><br><% } %>
           Date souhaitée : <%= order.delivery_date_wish ? order.delivery_date_wish.split('-').reverse().join('/') : 'à définir' %>
         </p>

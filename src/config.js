@@ -8,7 +8,7 @@ const config = {
   isProd,
   port: parseInt(env.PORT, 10) || 3000,
   host: env.HOST || '127.0.0.1',
-  siteName: env.SITE_NAME || 'Bois AJ',
+  siteName: env.SITE_NAME || 'Landes Forêt Bois',
   siteUrl: env.SITE_URL || '',
   sessionSecret: env.SESSION_SECRET || 'dev-secret-a-changer',
   cookieSecure: env.COOKIE_SECURE === 'true',

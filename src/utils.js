@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const config = require('./config');
 
 const ORDER_STATUSES = {
-  nouvelle: 'Nouvelle – en attente du personnel',
+  nouvelle: 'Nouvelle, en attente du personnel',
   en_discussion: 'En discussion',
   confirmee: 'Confirmée',
   en_livraison: 'En livraison',
@@ -54,7 +54,7 @@ function generateReference() {
   for (const b of bytes) rand += alphabet[b % alphabet.length];
   const d = new Date();
   const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-  return `AJ-${ymd}-${rand}`;
+  return `LFB-${ymd}-${rand}`;
 }
 
 /** Les dates SQLite sont en UTC sans "Z". */
@@ -96,11 +96,52 @@ function imageUrl(image, size = 'lg') {
   return '/images/produits/' + image;
 }
 
+/**
+ * Découpe une description produit en blocs pour un affichage soigné :
+ * « Titre : » → intertitre, « • Clé : valeur » → tableau de caractéristiques, « • texte » → liste.
+ */
+function richDescription(text) {
+  const blocks = [];
+  const last = () => blocks[blocks.length - 1];
+  for (const raw of String(text || '').split('\n')) {
+    const line = raw.trim();
+    if (!line) { blocks.push({ type: 'break' }); continue; }
+    const bullet = line.match(/^[•\-]\s*(.+)$/);
+    if (bullet) {
+      const kv = bullet[1].match(/^([^:]{2,40}?)\s*:\s*(.+)$/);
+      if (kv && last()?.type !== 'list') {
+        if (last()?.type !== 'specs') blocks.push({ type: 'specs', rows: [] });
+        last().rows.push([kv[1], kv[2]]);
+      } else if (last()?.type === 'specs') {
+        last().rows.push([bullet[1], null]); // ligne sans valeur au milieu d'un tableau
+      } else {
+        if (last()?.type !== 'list') blocks.push({ type: 'list', items: [] });
+        last().items.push(bullet[1]);
+      }
+    } else if (/^[^.!?]{2,60}\s:$/.test(line)) {
+      blocks.push({ type: 'h', text: line.replace(/\s*:$/, '') });
+    } else if (last()?.type === 'p') {
+      last().text += ' ' + line;
+    } else {
+      blocks.push({ type: 'p', text: line });
+    }
+  }
+  return blocks.filter((b) => b.type !== 'break');
+}
+
+const COUNTABLE_UNITS = new Set(['pièce', 'stère', 'sac', 'palette', 'pack', 'projet', 'planche', 'poutre']);
+/** « 5 pièce » → « 5 pièces » (les unités de mesure comme m ou m² restent invariables). */
+function unitLabel(unit, n) {
+  return n > 1 && COUNTABLE_UNITS.has(unit) ? unit + 's' : unit;
+}
+
 function isBundledImage(image) {
   return typeof image === 'string' && image.startsWith('media:');
 }
 
 module.exports = {
+  richDescription,
+  unitLabel,
   imageUrl,
   isBundledImage,
   ORDER_STATUSES,

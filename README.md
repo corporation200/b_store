@@ -1,4 +1,4 @@
-# Bois AJ — site de vente de bois
+# Landes Forêt Bois : site de vente de bois
 
 Site e-commerce de vente de bois avec **inscription obligatoire**, **panier**, **formulaire de commande**, puis **redirection automatique vers un chat privé en temps réel** entre le client et le personnel de l'entreprise (livraison, frais, date, paiement).
 
@@ -41,8 +41,8 @@ Stack : Node.js ≥ 22.13 · Express 5 · Socket.io · SQLite (intégré à Node
 
 ## Photos, vidéos et prix
 
-- **Médias** : `public/media/photos` (21 photos) et `public/media/video` (2 vidéos), issus de Wikimedia Commons sous licences libres (CC0, CC BY, CC BY-SA, domaine public). La page **/credits** liste l'auteur et la licence de chacun : elle est **obligatoire** pour respecter ces licences, ne la supprimez pas tant que ces médias sont utilisés. Remplacez-les idéalement par vos propres photos (dépôt, camion, équipe) : rien n'inspire plus confiance.
-- **Prix** : les produits de démonstration ont des prix TTC alignés sur le marché français 2025-2026 (stère de chêne ~92 €, sac de granulés 15 kg ~5,29 €, bastaing 63×175 4 m ~21,50 €…). **Ajustez-les à vos vrais tarifs** dans l'admin.
+- **Médias** : `public/media/photos` et `public/media/video`, uniquement des images et vidéos libres de droits (CC0 ou domaine public), utilisables sans citer l'auteur. Remplacez-les idéalement par vos propres photos (dépôt, camion, équipe, stock) depuis **Admin → Produits** : rien n'inspire plus confiance.
+- **Prix** : prix TTC alignés sur les relevés de novembre 2026 dans les Landes et en France (stère de chêne 50 cm 90 €, sac de granulés 15 kg 5,90 €, palette de 66 sacs 419 €, bastaing 63×175 4 m 18,90 €…). Ils se modifient à tout moment dans **Admin → Produits**.
 - **Avis** : uniquement des avis vérifiés (commande livrée, un avis par commande, non modifiables par l'entreprise, masquables dans `/admin/avis`).
 
 ## Lancer en local
@@ -54,14 +54,14 @@ cp .env.example .env      # puis remplir SESSION_SECRET, ADMIN_EMAIL, ADMIN_PASS
 npm run dev
 ```
 
-Ouvrir http://127.0.0.1:3000 — l'administrateur se connecte puis va sur `/admin`.
+Ouvrir http://127.0.0.1:3000, l'administrateur se connecte puis va sur `/admin`.
 Des catégories et produits de démonstration sont créés au premier démarrage (modifiables/supprimables dans l'admin).
 
 ## Déploiement sur le VPS
 
 Pré-requis : un nom de domaine pointant vers l'IP du VPS (enregistrement A), Nginx et Certbot.
 
-### Option A — Docker (recommandée)
+### Option A : Docker (recommandée)
 
 ```bash
 # Sur le VPS
@@ -77,7 +77,7 @@ docker compose up -d --build
 docker compose logs -f     # vérifier « en ligne sur http://0.0.0.0:3000 »
 ```
 
-### Option B — Node + systemd
+### Option B : Node + systemd
 
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - && sudo apt install -y nodejs nginx certbot python3-certbot-nginx

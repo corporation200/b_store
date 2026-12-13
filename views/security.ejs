@@ -17,7 +17,7 @@
   <div class="note pre"><%= settings.payment_instructions %></div>
 
   <h2>Un doute ?</h2>
-  <p>Contactez-nous via nos coordonnées officielles<% var off = [settings.company_phone, settings.company_email].filter(Boolean); %><% if (off.length) { %> : <strong><%= off.join(' — ') %></strong><% } else { %>, ou directement dans le chat de votre commande<% } %>. Indiquez toujours la référence de votre commande (ex. <code>AJ-251121-XXXXXX</code>).</p>
+  <p>Contactez-nous via nos coordonnées officielles<% var off = [settings.company_phone, settings.company_email].filter(Boolean); %><% if (off.length) { %> : <strong><%= off.join(' · ') %></strong><% } else { %>, ou directement dans le chat de votre commande<% } %>. Indiquez toujours la référence de votre commande (ex. <code>LFB-251121-XXXXXX</code>).</p>
 
   <h2>Ce que nous faisons de notre côté</h2>
   <p>Comptes obligatoires, vérification des paiements sur nos relevés (jamais sur une simple capture d'écran), historique complet de chaque commande, limitation des commandes en attente et blocage des comptes frauduleux.</p>

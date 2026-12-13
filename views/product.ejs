@@ -2,14 +2,14 @@
 <section class="container section">
   <nav class="crumbs"><a href="/catalogue">Catalogue</a><% if (product.category_name) { %> / <a href="/catalogue?categorie=<%= product.category_slug %>"><%= product.category_name %></a><% } %></nav>
   <div class="product-detail">
-    <div class="product-detail-img">
+    <div class="product-detail-media"><div class="product-detail-img">
       <img src="<%= u.imageUrl(product.image) %>" alt="<%= product.name %>">
-    </div>
+    </div></div>
     <div>
       <h1><%= product.name %></h1>
       <% if (product.on_quote) { %>
-      <div class="price price-lg">Sur devis</div>
-      <% if (product.description) { %><p class="desc"><%= product.description %></p><% } %>
+      <div class="quote-badge"><strong>Sur devis</strong><span>Gratuit et sans engagement</span></div>
+      <% if (product.description) { %><%- include('partials/description', { text: product.description }) %><% } %>
       <% if (!user) { %>
         <p><a class="btn btn-lg" href="/connexion?next=<%= encodeURIComponent('/produit/' + product.slug) %>">Se connecter pour demander un devis</a></p>
         <p class="muted small">Pas encore de compte ? <a href="/inscription">Créez-le en une minute</a> : votre devis arrive dans votre chat privé.</p>
@@ -24,6 +24,7 @@
           <label>Téléphone<input type="tel" name="contact_phone" value="<%= user.phone || '' %>" required></label>
         </div>
         <button class="btn btn-lg" type="submit">Demander mon devis gratuit</button>
+        <p class="small muted">En envoyant votre demande, vous acceptez nos <a href="/cgv" target="_blank">conditions générales de vente</a>.</p>
       </form>
       <% } %>
       <ul class="trust-list">
@@ -34,11 +35,11 @@
       <% } else { %>
       <div class="price price-lg"><%= u.formatPrice(product.price) %> <span>/ <%= product.unit %></span></div>
       <p class="stock">
-        <% if (product.stock === null) { %>Disponible sur commande — délai confirmé dans le chat.
-        <% } else if (product.stock > 0) { %>En stock : <strong><%= product.stock %> <%= product.unit %></strong>
+        <% if (product.stock === null) { %>Disponible sur commande, délai confirmé dans le chat.
+        <% } else if (product.stock > 0) { %><span class="in-stock">En stock</span> <%= product.stock %> <%= u.unitLabel(product.unit, product.stock) %> disponible<%= product.stock > 1 ? 's' : '' %>
         <% } else { %><span class="danger">Rupture de stock</span><% } %>
       </p>
-      <% if (product.description) { %><p class="desc"><%= product.description %></p><% } %>
+      <% if (product.description) { %><%- include('partials/description', { text: product.description }) %><% } %>
       <% if (product.stock === null || product.stock > 0) { %>
       <form method="post" action="/panier/ajouter" class="add-cart">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">

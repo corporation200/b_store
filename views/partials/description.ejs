@@ -1,0 +1,12 @@
+<div class="rich-desc">
+<% u.richDescription(text).forEach(function (b) { %>
+  <% if (b.type === 'p') { %><p><%= b.text %></p>
+  <% } else if (b.type === 'h') { %><h2 class="desc-title"><%= b.text %></h2>
+  <% } else if (b.type === 'list') { %><ul class="desc-list"><% b.items.forEach(function (it) { %><li><%= it %></li><% }) %></ul>
+  <% } else if (b.type === 'specs') { %>
+    <table class="spec-table"><tbody>
+      <% b.rows.forEach(function (r) { %><tr><% if (r[1] === null) { %><td colspan="2"><%= r[0] %></td><% } else { %><th scope="row"><%= r[0] %></th><td><%= r[1] %></td><% } %></tr><% }) %>
+    </tbody></table>
+  <% } %>
+<% }) %>
+</div>

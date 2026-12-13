@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const db = require('./db');
 const config = require('./config');
 const utils = require('./utils');
+const sec = require('./security');
 
 const stmtUser = db.prepare('SELECT id, name, email, phone, role, blocked FROM users WHERE id = ?');
 const stmtUnreadClient = db.prepare(`
@@ -30,6 +31,18 @@ function locals(req, res, next) {
       if (user && user.blocked) req.flash('error', 'Votre compte a été suspendu. Contactez l\'entreprise.');
       user = null;
     }
+  }
+  // Personnel : déconnexion automatique après une longue inactivité (poste partagé, téléphone perdu…).
+  if (user && isStaff(user) && req.session.lastSeen && Date.now() - req.session.lastSeen > sec.STAFF_IDLE_MS) {
+    sec.logEvent(req, 'idle_logout', { userId: user.id });
+    delete req.session.userId;
+    req.flash('info', 'Vous avez été déconnecté après 2 heures d\'inactivité. Reconnectez-vous.');
+    user = null;
+  }
+  if (user) {
+    req.session.lastSeen = Date.now();
+    // Pages personnelles : jamais conservées dans le cache du navigateur ou d'un proxy.
+    res.set('Cache-Control', 'no-store');
   }
   req.user = user;
 
@@ -63,6 +76,7 @@ function csrfCheck(req, res, next) {
     !token || !expected || typeof token !== 'string' || token.length !== expected.length ||
     !crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected))
   ) {
+    sec.logEvent(req, 'csrf_rejected', { userId: req.session && req.session.userId, detail: `${req.method} ${req.originalUrl}`.slice(0, 200) });
     const err = new Error('Jeton de sécurité invalide. Rechargez la page et réessayez.');
     err.status = 403;
     return next(err);

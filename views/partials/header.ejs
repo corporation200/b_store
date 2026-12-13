@@ -8,8 +8,9 @@
   <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/theme.css">
   <meta name="csrf-token" content="<%= csrfToken %>">
 </head>
 <body class="<%= currentPath.startsWith('/admin') ? 'is-admin' : '' %> <%= locals.isHome ? 'home' : '' %>">
@@ -33,13 +34,12 @@
         <% if (user.role === 'admin') { %>
           <a href="/admin/utilisateurs" class="<%= currentPath.startsWith('/admin/utilisateurs') ? 'active' : '' %>">Utilisateurs</a>
           <a href="/admin/parametres" class="<%= currentPath.startsWith('/admin/parametres') ? 'active' : '' %>">Paramètres</a>
+          <a href="/admin/securite" class="<%= currentPath.startsWith('/admin/securite') ? 'active' : '' %>">Sécurité</a>
         <% } %>
         <a href="/">Voir le site</a>
       <% } else { %>
         <a href="/catalogue" class="<%= currentPath.startsWith('/catalogue') || currentPath.startsWith('/produit') ? 'active' : '' %>">Catalogue</a>
         <a href="/comment-ca-marche" class="<%= currentPath === '/comment-ca-marche' ? 'active' : '' %>">Comment commander</a>
-        <a href="/avis" class="<%= currentPath === '/avis' ? 'active' : '' %>">Avis</a>
-        <a href="/securite" class="<%= currentPath === '/securite' ? 'active' : '' %>">Sécurité</a>
         <% if (user && isStaff) { %>
           <a href="/admin" class="nav-strong">Espace personnel<% if (unread) { %> <span class="badge"><%= unread %></span><% } %></a>
         <% } else if (user) { %>

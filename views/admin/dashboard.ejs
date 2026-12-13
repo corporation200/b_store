@@ -1,6 +1,17 @@
 <%- include('../partials/header') %>
 <section class="container section">
   <h1>Tableau de bord</h1>
+  <% if (user.role === 'admin' && missing.length) { %>
+    <div class="flash flash-info">À compléter pour un site prêt à vendre : <strong><%= missing.join(', ') %></strong>. <a href="/admin/parametres">Ouvrir les paramètres →</a></div>
+  <% } %>
+  <div class="admin-shortcuts">
+    <a class="btn btn-outline" href="/admin/produits">Modifier les prix et produits</a>
+    <a class="btn btn-outline" href="/admin/produits/nouveau">+ Ajouter un produit</a>
+    <% if (user.role === 'admin') { %>
+      <a class="btn btn-outline" href="/admin/parametres">Téléphone, e-mail &amp; infos légales</a>
+      <a class="btn btn-outline" href="/admin/securite">Journal de sécurité</a>
+    <% } %>
+  </div>
   <div class="stats">
     <a class="stat" href="/admin/commandes?statut=nouvelle"><span class="stat-n"><%= stats.nouvelles %></span><span>Nouvelles commandes</span></a>
     <a class="stat" href="/admin/commandes?statut=en_discussion"><span class="stat-n"><%= stats.discussion %></span><span>En discussion</span></a>

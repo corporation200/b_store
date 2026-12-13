@@ -530,7 +530,6 @@ body.home .site-footer { margin-top: 0; }
 .rating-input label:hover { transform: scale(1.15); }
 
 /* Crédits */
-.credits-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .credit { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: .85rem; }
 .credit img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .credit div { padding: 10px 12px; }
@@ -548,3 +547,57 @@ body.home .site-footer { margin-top: 0; }
   .product-body h3 { font-size: .9rem; }
   .product-card .price { font-size: 1.05rem; }
 }
+
+/* ===================== Finitions « Landes Forêt Bois » ===================== */
+
+/* Grille des gammes : la dernière rangée est toujours pleine (7 gammes) */
+.cats > .cat-tile:nth-child(6):nth-last-child(2),
+.cats > .cat-tile:nth-child(7):nth-last-child(1) { grid-column: span 2; }
+.cats > .cat-tile:nth-child(6):nth-last-child(2) p,
+.cats > .cat-tile:nth-child(7):nth-last-child(1) p { max-height: 80px; opacity: 1; }
+@media (max-width: 900px) {
+  .cats > .cat-tile:nth-child(6):nth-last-child(2) { grid-column: auto; }
+  .cats > .cat-tile:nth-child(7):nth-last-child(1) { grid-column: span 2; }
+}
+@media (max-width: 560px) { .cats > .cat-tile:nth-child(n) { grid-column: auto; } }
+
+/* Tableau des prix : une gamme ne se coupe jamais entre deux colonnes */
+.pb-group { break-inside: avoid; margin-bottom: 28px; }
+.pb-group .pb-cat { margin-top: 0; }
+@media (max-width: 760px) { .price-board { columns: 1; } }
+
+/* Pastilles des cartes */
+.tag-quote { background: linear-gradient(135deg, var(--fire), #c4561c); color: #fff; }
+
+/* Fiche produit */
+.product-detail-media { position: relative; }
+@media (min-width: 901px) { .product-detail-media .product-detail-img { position: sticky; top: 96px; } }
+.in-stock { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--green-bg); color: var(--green); font-weight: 600; font-size: .85rem; margin-right: 6px; }
+.in-stock::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.quote-badge { display: inline-flex; flex-direction: column; gap: 2px; padding: 12px 20px; margin: 6px 0 18px; border-radius: 14px; background: linear-gradient(135deg, #2b1a0e, #4a2b15); color: #fff; }
+.quote-badge strong { font-family: var(--serif); font-size: 1.7rem; line-height: 1.1; color: var(--ember); }
+.quote-badge span { font-size: .82rem; color: #d7bfa3; }
+
+.rich-desc { color: var(--ink-2); margin: 8px 0 22px; }
+.rich-desc p { margin: 0 0 12px; line-height: 1.65; }
+.desc-title { font-family: var(--font); font-size: .78rem; text-transform: uppercase; letter-spacing: .14em; color: var(--wood); margin: 20px 0 10px; }
+.desc-list { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.desc-list li { position: relative; padding-left: 22px; }
+.desc-list li::before { content: ''; position: absolute; left: 4px; top: .62em; width: 8px; height: 8px; border-radius: 2px; background: var(--wood-light); transform: rotate(45deg); }
+.spec-table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: .94rem; background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+.spec-table th, .spec-table td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.spec-table tr:last-child th, .spec-table tr:last-child td { border-bottom: 0; }
+.spec-table th { width: 42%; font-weight: 500; color: var(--muted); background: #fcf9f4; }
+.spec-table td { color: var(--ink); font-weight: 500; }
+
+/* Pages légales */
+.legal-page h1 { margin-bottom: 6px; }
+.legal-page h2 { font-size: 1.25rem; margin: 36px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.legal-page p, .legal-page li { line-height: 1.7; color: var(--ink-2); }
+.legal-page ul { padding-left: 20px; }
+.legal-toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 22px 0 8px; padding: 18px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.legal-toc a { padding: 6px 10px; border-radius: 8px; color: var(--ink-2); text-decoration: none; font-size: .9rem; transition: background .2s, color .2s; }
+.legal-toc a:hover { background: var(--surface-2); color: var(--wood-dark); }
+
+/* Pied de page */
+.site-footer .footer-bottom.small { padding-bottom: 0; opacity: .85; }

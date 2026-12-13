@@ -1,15 +1,28 @@
 <%- include('../partials/header') %>
 <section class="container section narrow">
   <h1>Paramètres</h1>
+  <p class="muted">Tout ce que vous enregistrez ici s'affiche immédiatement sur le site : pied de page, pages Sécurité, Mentions légales, CGV et chat.</p>
+  <% if (locals.errors && errors.length) { %><div class="flash flash-error"><ul><% errors.forEach(function (e) { %><li><%= e %></li><% }) %></ul></div><% } %>
   <form method="post" action="/admin/parametres" class="card pad form">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <h2>Coordonnées officielles</h2>
     <div class="row2">
-      <label>Téléphone<input type="text" name="company_phone" value="<%= settings.company_phone %>"></label>
-      <label>E-mail<input type="text" name="company_email" value="<%= settings.company_email %>"></label>
+      <label>Téléphone<input type="tel" name="company_phone" value="<%= settings.company_phone %>" placeholder="06 12 34 56 78" autocomplete="off" maxlength="20"></label>
+      <label>E-mail (Gmail ou autre)<input type="email" name="company_email" value="<%= settings.company_email %>" placeholder="landesforetbois@gmail.com" autocomplete="off" maxlength="254"></label>
     </div>
+    <p class="small muted">Laissez un champ vide pour ne pas l'afficher. Seuls ces numéro et e-mail officiels apparaissent sur le site : les clients sont invités à se méfier de tout autre contact.</p>
     <label>Adresse du dépôt<input type="text" name="company_address" value="<%= settings.company_address %>"></label>
     <label>Horaires<input type="text" name="opening_hours" value="<%= settings.opening_hours %>"></label>
+    <h2>Informations légales (mentions légales)</h2>
+    <label>Dénomination sociale<input type="text" name="legal_name" value="<%= settings.legal_name %>"></label>
+    <label>Forme juridique et capital<input type="text" name="legal_form" value="<%= settings.legal_form %>"></label>
+    <div class="row2">
+      <label>RCS<input type="text" name="legal_rcs" value="<%= settings.legal_rcs %>"></label>
+      <label>SIRET du siège<input type="text" name="legal_siret" value="<%= settings.legal_siret %>"></label>
+    </div>
+    <label>Directeur de la publication<input type="text" name="legal_director" value="<%= settings.legal_director %>"></label>
+    <label>Hébergeur du site (nom, adresse, téléphone : obligatoire)<textarea name="host_info" rows="3"><%= settings.host_info %></textarea></label>
+    <label>Médiateur de la consommation (nom, site web, adresse : obligatoire pour vendre aux particuliers)<textarea name="mediator_info" rows="3"><%= settings.mediator_info %></textarea></label>
     <h2>Livraison &amp; paiement</h2>
     <label>Zones de livraison<textarea name="delivery_zones" rows="3"><%= settings.delivery_zones %></textarea></label>
     <label>Modalités de paiement officielles (envoyées au client par message système)<textarea name="payment_instructions" rows="7"><%= settings.payment_instructions %></textarea></label>

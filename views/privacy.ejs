@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+<% var societe = settings.legal_name || siteName; %>
+<section class="container section narrow legal-page">
+  <p class="kicker dark">Informations légales</p>
+  <h1>Politique de confidentialité</h1>
+  <p class="muted">En vigueur au <%= cgvDate %>.</p>
+
+  <h2>Responsable du traitement</h2>
+  <p><strong><%= societe %></strong><% if (settings.company_address) { %>, <%= settings.company_address %><% } %><% if (settings.legal_rcs) { %>, <%= settings.legal_rcs %><% } %>.</p>
+
+  <h2>Données collectées</h2>
+  <ul>
+    <li><strong>Compte</strong> : nom, adresse e-mail, téléphone, mot de passe (stocké chiffré, jamais lisible par notre personnel).</li>
+    <li><strong>Commandes et devis</strong> : produits, adresse et ville de livraison, date souhaitée, remarques, description du projet.</li>
+    <li><strong>Chat</strong> : messages et photos échangés avec notre personnel.</li>
+    <li><strong>Sécurité</strong> : adresse IP et date des actions, pour prévenir la fraude et les abus.</li>
+  </ul>
+
+  <h2>Pourquoi nous les utilisons</h2>
+  <ul>
+    <li>Traiter vos commandes et devis, organiser la livraison et le paiement (exécution du contrat).</li>
+    <li>Protéger nos clients et notre entreprise contre la fraude (intérêt légitime).</li>
+    <li>Respecter nos obligations comptables et fiscales (obligation légale).</li>
+  </ul>
+  <p>Nous n'envoyons aucune publicité et ne vendons ni ne cédons vos données. Seul notre personnel y a accès, ainsi que notre hébergeur pour le stockage technique.</p>
+
+  <h2>Durée de conservation</h2>
+  <p>Les données de compte sont conservées tant que le compte est actif, puis 3 ans après le dernier contact. Les données des commandes sont conservées 10 ans, durée imposée pour les pièces comptables. Les journaux de sécurité sont conservés au plus 12 mois.</p>
+
+  <h2>Cookies</h2>
+  <p>Le site n'utilise qu'un cookie de session, strictement nécessaire à la connexion et au panier. Aucun cookie publicitaire ni de mesure d'audience n'est déposé ; aucun consentement n'est donc requis.</p>
+
+  <h2>Vos droits</h2>
+  <p>Vous pouvez accéder à vos données, les rectifier, les supprimer, vous opposer à leur traitement, en demander la limitation ou la portabilité, en nous écrivant<% if (settings.company_email) { %> à <%= settings.company_email %><% } %> ou depuis le chat d'une commande. Vous pouvez aussi introduire une réclamation auprès de la CNIL (www.cnil.fr).</p>
+</section>
+<%- include('partials/footer') %>

@@ -1,17 +1,21 @@
 <%- include('../partials/header') %>
 <section class="container section">
   <div class="section-head"><h1>Produits</h1><a class="btn" href="/admin/produits/nouveau">+ Nouveau produit</a></div>
+  <p class="muted">Changez les prix et les stocks directement dans le tableau puis cliquez sur « Enregistrer les prix ». Pour la photo, la description ou le nom : bouton « Modifier ».</p>
+  <form id="tarifs" method="post" action="/admin/produits/tarifs">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  </form>
   <div class="card">
     <table class="table">
-      <thead><tr><th></th><th>Produit</th><th>Catégorie</th><th class="right">Prix</th><th class="right">Stock</th><th>État</th><th></th></tr></thead>
+      <thead><tr><th></th><th>Produit</th><th>Catégorie</th><th class="right">Prix TTC (€)</th><th class="right">Stock</th><th>État</th><th></th></tr></thead>
       <tbody>
       <% products.forEach(function (p) { %>
         <tr class="<%= p.active ? '' : 'row-muted' %>">
           <td><img class="thumb" src="<%= u.imageUrl(p.image, 'sm') %>" alt=""></td>
           <td data-label="Produit"><strong><%= p.name %></strong><% if (p.featured) { %> <span class="tag tag-inline">Phare</span><% } %></td>
-          <td data-label="Catégorie"><%= p.category_name || '—' %></td>
-          <td data-label="Prix" class="right"><%= u.formatPrice(p.price) %> / <%= p.unit %></td>
-          <td data-label="Stock" class="right"><%= p.stock === null ? 'sur commande' : p.stock %></td>
+          <td data-label="Catégorie"><%= p.category_name || '-' %></td>
+          <td data-label="Prix" class="right nowrap"><% if (p.on_quote) { %>Sur devis<% } else { %><input class="input-sm" form="tarifs" type="text" inputmode="decimal" name="price_<%= p.id %>" value="<%= u.priceInput(p.price) %>" aria-label="Prix de <%= p.name %>"> <span class="small muted">/ <%= p.unit %></span><% } %></td>
+          <td data-label="Stock" class="right"><input class="input-sm" form="tarifs" type="number" min="0" name="stock_<%= p.id %>" value="<%= p.stock === null ? '' : p.stock %>" placeholder="sur cde" aria-label="Stock de <%= p.name %>"></td>
           <td data-label="État"><%= p.active ? 'En ligne' : 'Masqué' %></td>
           <td class="right nowrap">
             <a class="btn btn-sm" href="/admin/produits/<%= p.id %>/modifier">Modifier</a>
@@ -25,5 +29,6 @@
       </tbody>
     </table>
   </div>
+  <div class="sticky-actions"><button class="btn btn-lg" type="submit" form="tarifs">Enregistrer les prix et les stocks</button></div>
 </section>
 <%- include('../partials/footer') %>

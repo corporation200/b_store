@@ -1,0 +1,36 @@
+<%- include('partials/header') %>
+<section class="container section narrow legal-page">
+  <p class="kicker dark">Informations légales</p>
+  <h1>Mentions légales</h1>
+
+  <h2>Éditeur du site</h2>
+  <p>
+    <strong><%= settings.legal_name || siteName %></strong><br>
+    <% if (settings.legal_form) { %><%= settings.legal_form %><br><% } %>
+    <% if (settings.company_address) { %>Siège social : <%= settings.company_address %><br><% } %>
+    <% if (settings.legal_rcs) { %>Immatriculation : <%= settings.legal_rcs %><br><% } %>
+    <% if (settings.legal_siret) { %>SIRET : <%= settings.legal_siret %><br><% } %>
+    <% if (settings.company_phone) { %>Téléphone : <%= settings.company_phone %><br><% } %>
+    <% if (settings.company_email) { %>E-mail : <%= settings.company_email %><br><% } %>
+  </p>
+  <% if (settings.legal_director) { %><p>Directeur de la publication : <%= settings.legal_director %></p><% } %>
+
+  <% if (settings.host_info) { %>
+  <h2>Hébergement</h2>
+  <p class="pre"><%= settings.host_info %></p>
+  <% } %>
+
+  <h2>Commandes et paiement</h2>
+  <p>Les prix sont indiqués TTC, hors frais de livraison. Les frais de livraison, la date et les modalités de paiement sont confirmés par notre personnel dans le chat de chaque commande, avant tout paiement. Les produits « sur devis » font l'objet d'un devis gratuit et sans engagement.</p>
+  <p>Le paiement se fait uniquement par les moyens officiels de l'entreprise, au nom de <%= settings.legal_name || siteName %>. Nous ne demandons jamais de paiement sur un compte personnel, par carte cadeau ou par crypto-monnaie.</p>
+
+  <p>Voir aussi nos <a href="/cgv">conditions générales de vente</a> et notre <a href="/confidentialite">politique de confidentialité</a>.</p>
+
+  <h2>Données personnelles</h2>
+  <p>Les informations recueillies lors de l'inscription et des commandes (nom, e-mail, téléphone, adresse de livraison, messages) servent uniquement à traiter vos commandes et devis. Elles ne sont ni vendues ni cédées à des tiers. Conformément au RGPD, vous pouvez demander l'accès, la rectification ou la suppression de vos données en nous écrivant<% if (settings.company_email) { %> à <%= settings.company_email %><% } else { %> depuis le chat de votre commande<% } %>.</p>
+  <p>Le site n'utilise qu'un cookie de session, nécessaire à la connexion et au panier. Aucun cookie publicitaire ni de mesure d'audience.</p>
+
+  <h2>Propriété intellectuelle</h2>
+  <p>Les textes et le logo de ce site sont la propriété de <%= settings.legal_name || siteName %>. Les photos et vidéos d'illustration sont libres de droits.</p>
+</section>
+<%- include('partials/footer') %>

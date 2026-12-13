@@ -23,7 +23,7 @@
         <label>Adresse ou repères (facultatif, peut être précisé dans le chat)<textarea name="delivery_address" rows="2" maxlength="300"><%= form.delivery_address || '' %></textarea></label>
       </div>
       <label>Remarques (accès camion, découpe souhaitée…)<textarea name="notes" rows="3" maxlength="1000"><%= form.notes || '' %></textarea></label>
-      <label class="check"><input type="checkbox" name="confirm" value="1" required> Je confirme ma commande. Je sais que le montant final et les modalités de paiement me seront confirmés dans le chat, par le personnel vérifié.</label>
+      <label class="check"><input type="checkbox" name="confirm" value="1" required> Je confirme ma commande et j'accepte les <a href="/cgv" target="_blank">conditions générales de vente</a>. Je sais que le montant final et les modalités de paiement me seront confirmés dans le chat, par le personnel vérifié.</label>
       <button class="btn btn-lg btn-block" type="submit">Valider et ouvrir le chat avec l'équipe</button>
     </form>
     <aside class="card pad summary">

@@ -1,217 +1,255 @@
 <%- include('partials/header') %>
+<%
+  var arrow = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var ic = {
+    lock: '<path d="M6 11h12v9H6z"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    euro: '<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5"/><path d="M5 10h8M5 14h8"/>',
+    star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
+  };
+  function icon(name) { return '<span class="lf-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic[name] + '</svg></span>'; }
+  var bigCat = categories[0], sideCats = categories.slice(1, 5), rowCats = categories.slice(5);
+%>
 
-<!-- ============ HÉROS VIDÉO ============ -->
-<section class="hero-v" aria-label="Présentation">
-  <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/static/media/video/feu-poster.jpg" aria-hidden="true">
-    <source src="/static/media/video/feu.webm" type="video/webm">
-    <source src="/static/media/video/feu.mp4" type="video/mp4">
-  </video>
-  <div class="hero-shade"></div>
-  <canvas class="embers" aria-hidden="true"></canvas>
-  <div class="container hero-v-inner">
-    <p class="kicker reveal-up" style="--d:0s">Bois de chauffage · Granulés · Bois d'œuvre</p>
-    <h1 class="hero-title">
-      <span class="line"><span style="--d:.1s">Le bon bois,</span></span>
-      <span class="line"><span style="--d:.25s">livré chez vous,</span></span>
-      <span class="line accent"><span style="--d:.4s">sans mauvaise surprise.</span></span>
-    </h1>
-    <p class="hero-lead reveal-up" style="--d:.6s">Des prix TTC affichés, un chat direct avec notre équipe et un paiement uniquement après confirmation de votre commande.</p>
-    <div class="hero-actions reveal-up" style="--d:.75s">
-      <a href="/catalogue" class="btn btn-lg btn-fire">Voir les produits et les prix</a>
-      <a href="/catalogue?categorie=chalets-bois" class="btn btn-lg btn-glass">Chalets en bois sur devis</a>
-    </div>
-    <% if (logs || pellets) { %>
-    <div class="hero-prices reveal-up" style="--d:.9s">
-      <% if (logs) { %><a href="/catalogue?categorie=bois-de-chauffage" class="price-chip"><span>Bûches dès</span><strong><%= u.formatPrice(logs.price) %></strong><small>/ stère</small></a><% } %>
-      <% if (pellets) { %><a href="/catalogue?categorie=granules-briquettes" class="price-chip"><span>Granulés DINplus</span><strong><%= u.formatPrice(pellets.price) %></strong><small>/ sac 15 kg</small></a><% } %>
-      <% if (stats.n) { %><a href="/avis" class="price-chip"><span>Avis vérifiés</span><strong><%= String(stats.avg).replace('.', ',') %> ★</strong><small><%= stats.n %> avis</small></a><% } %>
-    </div>
-    <% } %>
+<!-- ============ HÉROS ============ -->
+<section class="lf-dark lf-hero" aria-label="Présentation">
+  <div class="lf-media-bg">
+    <video autoplay muted loop playsinline preload="metadata" poster="/static/media/video/feu-poster.jpg" aria-hidden="true">
+      <source src="/static/media/video/feu.webm" type="video/webm">
+      <source src="/static/media/video/feu.mp4" type="video/mp4">
+    </video>
   </div>
-  <a href="#gammes" class="scroll-cue" aria-label="Défiler vers le contenu"><span></span></a>
+  <div class="lf-wrap lf-rel">
+    <div class="lf-hero-text">
+      <span class="lf-label">Saint-Sever, Landes · Bois · Poêles · Chalets</span>
+      <h1>Le bon bois, livré chez vous, <em>sans mauvaise surprise.</em></h1>
+      <p class="lf-text-lg">Des prix TTC affichés, un chat direct avec notre équipe et un paiement uniquement après confirmation de votre commande.</p>
+      <div class="lf-hero-actions">
+        <a href="/catalogue" class="btn btn-lg">Voir les produits et les prix</a>
+        <a href="/catalogue?categorie=chalets-bois" class="btn btn-lg btn-outline-dark">Chalets en bois sur devis</a>
+      </div>
+    </div>
+    <div class="lf-strip">
+      <% if (logs) { %><a href="/catalogue?categorie=bois-de-chauffage"><span class="lf-label">Bûches dès</span><span class="lf-price"><%= u.formatPrice(logs.price) %><small>/ stère</small></span></a><% } %>
+      <% if (pellets) { %><a href="/catalogue?categorie=granules-briquettes"><span class="lf-label">Granulés DINplus</span><span class="lf-price"><%= u.formatPrice(pellets.price) %><small>/ sac 15 kg</small></span></a><% } %>
+      <a href="/catalogue?categorie=chalets-bois"><span class="lf-label">Chalets en bois</span><span class="lf-price">Sur devis<small>gratuit, sans engagement</small></span></a>
+    </div>
+  </div>
 </section>
 
-<!-- ============ BANDEAU DÉFILANT ============ -->
-<div class="marquee" aria-hidden="true">
-  <div class="marquee-track">
-    <% for (var k = 0; k < 2; k++) { %>
-    <span>Prix TTC affichés</span><i>✦</i><span>Paiement après confirmation</span><i>✦</i><span>Chat direct avec l'équipe</span><i>✦</i><span>Bûches sèches &lt; 20 % d'humidité</span><i>✦</i><span>Granulés certifiés DINplus</span><i>✦</i><span>Avis 100 % vérifiés</span><i>✦</i>
-    <% } %>
-  </div>
-</div>
-
 <!-- ============ GAMMES ============ -->
-<section class="section-xl" id="gammes">
-  <div class="container">
-    <div class="section-intro reveal">
-      <p class="kicker dark">Nos gammes</p>
-      <h2 class="display">Du foyer à la charpente</h2>
-      <p class="muted">Feuillus durs et granulés, poêles et foyers à bois, bois de construction et chalets sur mesure.</p>
+<section class="lf-section" id="gammes">
+  <div class="lf-wrap">
+    <div class="lf-head ruled">
+      <div>
+        <span class="lf-label">Nos gammes</span>
+        <h2 class="lf-h2">Du foyer à la charpente</h2>
+        <p class="lf-text">Feuillus durs et granulés, poêles et foyers à bois, bois de construction et chalets sur mesure.</p>
+      </div>
+      <a href="/catalogue" class="lf-link">Explorer tout le catalogue <%- arrow %></a>
     </div>
-    <div class="cats">
-      <% categories.forEach(function (c, i) { %>
-        <a class="cat-tile reveal <%= i === 0 ? 'cat-tile-big' : '' %>" style="--d:<%= (i * 0.08).toFixed(2) %>s" href="/catalogue?categorie=<%= c.slug %>" data-tilt>
-          <img src="<%= u.imageUrl(c.image, i === 0 ? 'lg' : 'sm') %>" alt="" loading="lazy">
-          <div class="cat-tile-body">
-            <h3><%= c.name %></h3>
-            <% if (c.description) { %><p><%= c.description %></p><% } %>
-            <span class="cat-arrow">Découvrir <span aria-hidden="true">→</span></span>
-          </div>
+
+    <% if (bigCat) { %>
+    <div class="lf-bento">
+      <a class="lf-tile lf-tile-big" href="/catalogue?categorie=<%= bigCat.slug %>">
+        <img src="<%= u.imageUrl(bigCat.image, 'lg') %>" alt="" loading="lazy">
+        <div class="lf-tile-body">
+          <span class="lf-label" style="color:var(--lf-dark-accent)">Gamme phare</span>
+          <h3><%= bigCat.name %></h3>
+          <% if (bigCat.description) { %><p><%= bigCat.description %></p><% } %>
+          <span class="lf-arrow">Découvrir <%- arrow %></span>
+        </div>
+      </a>
+      <div class="lf-bento-side">
+        <% sideCats.forEach(function (c) { %>
+        <a class="lf-tile" href="/catalogue?categorie=<%= c.slug %>">
+          <img src="<%= u.imageUrl(c.image, 'sm') %>" alt="" loading="lazy">
+          <div class="lf-tile-body"><h3><%= c.name %></h3><span class="lf-arrow">Découvrir <%- arrow %></span></div>
         </a>
+        <% }) %>
+      </div>
+    </div>
+    <% if (rowCats.length) { %>
+    <div class="lf-bento-row">
+      <% rowCats.forEach(function (c) { %>
+      <a class="lf-tile" href="/catalogue?categorie=<%= c.slug %>">
+        <img src="<%= u.imageUrl(c.image, 'lg') %>" alt="" loading="lazy">
+        <div class="lf-tile-body"><h3><%= c.name %></h3><% if (c.description) { %><p><%= c.description %></p><% } %><span class="lf-arrow">Découvrir <%- arrow %></span></div>
+      </a>
       <% }) %>
     </div>
+    <% } %>
+    <% } %>
   </div>
 </section>
 
 <!-- ============ PRODUITS PHARES ============ -->
 <% if (featured.length) { %>
-<section class="section-xl section-warm">
-  <div class="container">
-    <div class="section-head reveal">
-      <div><p class="kicker dark">Les plus demandés</p><h2 class="display">Produits phares</h2></div>
-      <a href="/catalogue" class="link-arrow">Tout le catalogue →</a>
+<section class="lf-section lf-low lf-bordered">
+  <div class="lf-wrap">
+    <div class="lf-head">
+      <div>
+        <span class="lf-label">Les plus demandés</span>
+        <h2 class="lf-h2">Produits phares</h2>
+      </div>
+      <a href="/catalogue" class="lf-link">Tout le catalogue <%- arrow %></a>
     </div>
-    <div class="product-grid">
-      <% featured.forEach(function (p, i) { %><div class="reveal" style="--d:<%= (i % 4 * 0.08).toFixed(2) %>s"><%- include('partials/product-card', { p: p }) %></div><% }) %>
+    <div class="lf-products">
+      <% featured.forEach(function (p) { %><%- include('partials/product-card', { p: p }) %><% }) %>
     </div>
   </div>
 </section>
 <% } %>
 
-<!-- ============ VIDÉO SAVOIR-FAIRE ============ -->
-<section class="craft">
-  <video class="craft-video" muted loop playsinline preload="none" poster="/static/media/video/fendage-poster.jpg" data-autoplay-inview aria-hidden="true">
-    <source src="/static/media/video/fendage.webm" type="video/webm">
-    <source src="/static/media/video/fendage.mp4" type="video/mp4">
-  </video>
-  <div class="craft-shade"></div>
-  <div class="container craft-inner">
-    <div class="craft-text reveal">
-      <p class="kicker">Notre métier</p>
-      <h2 class="display light">Du tronc à votre foyer</h2>
-      <p>Un bon bois de chauffage, c'est avant tout un bois <strong>sec</strong>. Un bois humide chauffe deux fois moins, encrasse le conduit et fume. Nous ne livrons que du bois prêt à brûler.</p>
-    </div>
-    <ol class="craft-steps">
-      <li class="reveal" style="--d:.05s"><span>01</span><div><h3>Sélection</h3><p>Feuillus durs : chêne, hêtre, charme.</p></div></li>
-      <li class="reveal" style="--d:.15s"><span>02</span><div><h3>Fendage</h3><p>Coupé en 25, 33 ou 50 cm selon votre appareil.</p></div></li>
-      <li class="reveal" style="--d:.25s"><span>03</span><div><h3>Séchage</h3><p>À l'air libre et sous abri, jusqu'à moins de 20 % d'humidité.</p></div></li>
-      <li class="reveal" style="--d:.35s"><span>04</span><div><h3>Livraison</h3><p>Déchargé chez vous, au jour convenu dans le chat.</p></div></li>
-    </ol>
+<!-- ============ NOTRE MÉTIER & TRANSPARENCE ============ -->
+<section class="lf-dark lf-section lf-metier" id="prix">
+  <div class="lf-media-bg">
+    <video muted loop playsinline preload="none" poster="/static/media/video/fendage-poster.jpg" data-autoplay-inview aria-hidden="true">
+      <source src="/static/media/video/fendage.webm" type="video/webm">
+      <source src="/static/media/video/fendage.mp4" type="video/mp4">
+    </video>
   </div>
-</section>
-
-<!-- ============ TABLEAU DES PRIX ============ -->
-<section class="section-xl section-dark" id="prix">
-  <div class="container">
-    <div class="section-intro reveal">
-      <p class="kicker">Transparence</p>
-      <h2 class="display light">Tous nos prix, sans détour</h2>
-      <p>Prix TTC à l'unité, hors livraison. Les frais de livraison sont calculés selon la distance et confirmés dans le chat <strong>avant</strong> tout paiement.</p>
-    </div>
-    <div class="price-board reveal">
-      <% var lastCat = null; priceBoard.forEach(function (p) { %>
-        <% if (p.category_name !== lastCat) { lastCat = p.category_name; %><h3 class="pb-cat"><%= p.category_name || 'Autres' %></h3><% } %>
-        <a class="pb-row" href="/produit/<%= p.slug %>">
-          <span class="pb-name"><%= p.name %></span>
-          <span class="pb-dots" aria-hidden="true"></span>
-          <span class="pb-price"><% if (p.on_quote) { %>Sur devis<% } else { %><%= u.formatPrice(p.price) %> <small>/ <%= p.unit %></small><% } %></span>
-        </a>
-      <% }) %>
-    </div>
-  </div>
-</section>
-
-<!-- ============ LIVRAISON ============ -->
-<section class="section-xl">
-  <div class="container split">
-    <div class="split-media reveal" data-parallax>
-      <img src="/static/media/photos/livraison.jpg" alt="Benne déchargeant du bois de chauffage devant une maison" loading="lazy">
-      <div class="split-badge"><strong>Livraison</strong><span>au jour convenu</span></div>
-    </div>
-    <div class="split-text">
-      <p class="kicker dark reveal">Comment ça se passe</p>
-      <h2 class="display reveal">Vous commandez. On en parle. On livre.</h2>
-      <ol class="flow">
-        <li class="reveal" style="--d:.05s"><span class="flow-n">1</span><div><h3>Commande en ligne</h3><p>Choisissez vos produits et indiquez votre ville. Aucun paiement à cette étape.</p></div></li>
-        <li class="reveal" style="--d:.15s"><span class="flow-n">2</span><div><h3>Chat privé avec l'équipe</h3><p>Vous êtes redirigé vers votre chat : accès du camion, date, frais de livraison. Envoyez même une photo de l'accès.</p></div></li>
-        <li class="reveal" style="--d:.25s"><span class="flow-n">3</span><div><h3>Paiement sécurisé</h3><p>Modalités officielles envoyées par message système, au nom de l'entreprise uniquement.</p></div></li>
-        <li class="reveal" style="--d:.35s"><span class="flow-n">4</span><div><h3>Livraison et suivi</h3><p>Suivez le statut en temps réel, puis laissez un avis vérifié.</p></div></li>
+  <div class="lf-wrap lf-rel">
+    <div class="lf-split">
+      <div>
+        <span class="lf-label">Notre métier</span>
+        <h2 class="lf-h2">Du tronc à votre foyer</h2>
+        <p class="lf-text-lg">Un bon bois de chauffage, c'est avant tout un bois <strong style="color:var(--lf-dark-ink)">sec</strong>. Un bois humide chauffe deux fois moins, encrasse le conduit et fume. Nous ne livrons que du bois prêt à brûler.</p>
+      </div>
+      <ol class="lf-steps">
+        <li class="lf-step"><span>01</span><div><h3>Sélection</h3><p>Feuillus durs : chêne, hêtre, charme.</p></div></li>
+        <li class="lf-step"><span>02</span><div><h3>Fendage</h3><p>Coupé en 25, 33 ou 50 cm selon votre appareil de chauffage.</p></div></li>
+        <li class="lf-step"><span>03</span><div><h3>Séchage</h3><p>À l'air libre et sous abri, jusqu'à moins de 20 % d'humidité.</p></div></li>
+        <li class="lf-step"><span>04</span><div><h3>Livraison</h3><p>Déchargé chez vous, au jour convenu directement dans le chat.</p></div></li>
       </ol>
-      <p class="small muted reveal pre"><%= settings.delivery_zones %></p>
-    </div>
-  </div>
-</section>
-
-<!-- ============ CONFIANCE ============ -->
-<section class="section-xl section-warm" id="confiance">
-  <div class="container">
-    <div class="section-intro reveal">
-      <p class="kicker dark">Vos garanties</p>
-      <h2 class="display">Commander ici, c'est sans risque</h2>
-      <p class="muted">Des arnaques circulent dans la vente de bois de chauffage (faux vendeurs, acomptes jamais livrés). Voici ce qui nous en distingue.</p>
-    </div>
-    <div class="guarantees">
-      <div class="guar reveal" style="--d:0s"><div class="guar-ic">🔒</div><h3>Zéro acompte à l'aveugle</h3><p>Vous ne payez qu'après confirmation du total et de la date par notre équipe.</p></div>
-      <div class="guar reveal" style="--d:.08s"><div class="guar-ic">✔</div><h3>Personnel vérifié</h3><p>Nos employés portent un badge dans le chat, impossible à imiter par un tiers.</p></div>
-      <div class="guar reveal" style="--d:.16s"><div class="guar-ic">€</div><h3>Prix TTC affichés</h3><p>Le prix que vous voyez est celui que vous payez. Seule la livraison s'ajoute, annoncée à l'avance.</p></div>
-      <div class="guar reveal" style="--d:.24s"><div class="guar-ic">★</div><h3>Avis 100 % vérifiés</h3><p>Seul un client livré peut laisser un avis. Nous ne pouvons ni en écrire, ni en modifier.</p></div>
-      <div class="guar reveal" style="--d:.32s"><div class="guar-ic">🧾</div><h3>Traçabilité totale</h3><p>Chaque commande a une référence unique et un historique complet de chaque échange.</p></div>
-      <div class="guar reveal" style="--d:.40s"><div class="guar-ic">☎</div><h3>Une vraie entreprise</h3><p><%= [settings.company_address, settings.company_phone].filter(Boolean).join(' · ') || 'Un dépôt, une équipe, des interlocuteurs identifiés dans le chat.' %></p></div>
     </div>
 
-    <div class="reviews-block reveal">
-      <% if (stats.n) { %>
-        <div class="reviews-head">
-          <div class="score"><strong><%= String(stats.avg).replace('.', ',') %></strong><span class="stars"><%= '★'.repeat(Math.round(stats.avg)) %><span><%= '★'.repeat(5 - Math.round(stats.avg)) %></span></span><small><%= stats.n %> avis vérifiés</small></div>
-          <a href="/avis" class="link-arrow">Lire tous les avis →</a>
-        </div>
-        <div class="reviews">
-          <% reviews.forEach(function (r) { %>
-            <figure class="review">
-              <span class="stars"><%= '★'.repeat(r.rating) %><span><%= '★'.repeat(5 - r.rating) %></span></span>
-              <blockquote><%= r.comment %></blockquote>
-              <figcaption><strong><%= r.name %></strong><% if (r.city) { %> · <%= r.city %><% } %><span class="verified-sm">✔ Achat vérifié</span></figcaption>
-            </figure>
+    <div class="lf-transp">
+      <div>
+        <span class="lf-label">Transparence</span>
+        <h3 class="lf-h3">Tous nos prix, sans détour</h3>
+      </div>
+      <div class="lf-transp-cols">
+        <div><h4>Tarifs TTC publics</h4><p>Chaque stère, sac ou mètre linéaire affiche son prix définitif TVA incluse.</p></div>
+        <div><h4>Transport chiffré avant paiement</h4><p>Les frais de livraison sont calculés avec vous dans le chat selon la distance.</p></div>
+        <div><h4>Devis chalet gratuit</h4><p>Étude personnalisée sans engagement pour vos constructions en bois.</p></div>
+      </div>
+    </div>
+
+    <details class="lf-prices">
+      <summary>Voir la grille complète des prix</summary>
+      <div class="price-board">
+        <% var groups = []; priceBoard.forEach(function (p) { var name = p.category_name || 'Autres'; var g = groups[groups.length - 1]; if (!g || g.name !== name) { g = { name: name, items: [] }; groups.push(g); } g.items.push(p); }); %>
+        <% groups.forEach(function (g) { %>
+        <div class="pb-group">
+          <h3 class="pb-cat"><%= g.name %></h3>
+          <% g.items.forEach(function (p) { %>
+          <a class="pb-row" href="/produit/<%= p.slug %>">
+            <span class="pb-name"><%= p.name %></span>
+            <span class="pb-dots" aria-hidden="true"></span>
+            <span class="pb-price"><% if (p.on_quote) { %>Sur devis<% } else { %><%= u.formatPrice(p.price) %> <small>/ <%= p.unit %></small><% } %></span>
+          </a>
           <% }) %>
         </div>
-      <% } else { %>
-        <div class="reviews-empty">
-          <span class="stars big">★★★★★</span>
-          <p><strong>Ici, pas de faux avis.</strong> Les avis apparaissent uniquement après une livraison réelle, laissés par le client lui-même depuis son espace. Soyez parmi les premiers à nous noter&nbsp;!</p>
-        </div>
-      <% } %>
+        <% }) %>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ COMMENT ÇA SE PASSE ============ -->
+<section class="lf-section" id="commande">
+  <div class="lf-wrap lf-how">
+    <div class="lf-how-media">
+      <img src="/static/media/photos/camion-bois.jpg" alt="Camions chargés de bois" loading="lazy">
+      <div class="lf-how-badge"><strong>Livraison</strong><span>au jour convenu</span></div>
     </div>
+    <div class="lf-how-text">
+      <div>
+        <span class="lf-label">Comment ça se passe</span>
+        <h2 class="lf-h2">Vous commandez. On en parle. On livre.</h2>
+      </div>
+      <ol class="lf-flow">
+        <li><span class="lf-num">1</span><div><h3>Commande en ligne</h3><p>Choisissez vos produits et indiquez votre ville. Aucun paiement à cette étape.</p></div></li>
+        <li><span class="lf-num">2</span><div><h3>Chat privé avec l'équipe</h3><p>Vous êtes redirigé vers votre chat : accès du camion, date, frais de livraison. Envoyez même une photo de l'accès.</p></div></li>
+        <li><span class="lf-num">3</span><div><h3>Paiement sécurisé</h3><p>Modalités officielles envoyées par message système, au nom de l'entreprise uniquement.</p></div></li>
+        <li><span class="lf-num">4</span><div><h3>Livraison et suivi</h3><p>Suivez le statut en temps réel, puis laissez un avis vérifié.</p></div></li>
+      </ol>
+      <% if (settings.delivery_zones) { %><p class="lf-text" style="font-size:13px"><%= settings.delivery_zones %></p><% } %>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SÉCURITÉ & CONFIANCE ============ -->
+<section class="lf-section lf-low lf-bordered" id="securite">
+  <div class="lf-wrap">
+    <div class="lf-head">
+      <div>
+        <span class="lf-label">Sécurité &amp; confiance</span>
+        <h2 class="lf-h2">Commander ici, c'est sans risque</h2>
+        <p class="lf-text">Des arnaques circulent dans la vente de bois de chauffage (faux vendeurs, acomptes jamais livrés). Voici ce qui nous en distingue.</p>
+      </div>
+    </div>
+    <div class="lf-cards">
+      <article class="lf-card"><header><%- icon('lock') %><h3>Zéro acompte à l'aveugle</h3></header><p>Vous ne payez qu'après confirmation du total et de la date par notre équipe.</p></article>
+      <article class="lf-card"><header><%- icon('shield') %><h3>Personnel vérifié</h3></header><p>Nos employés portent un badge dans le chat, impossible à imiter par un tiers.</p></article>
+      <article class="lf-card"><header><%- icon('euro') %><h3>Prix TTC affichés</h3></header><p>Le prix que vous voyez est celui que vous payez. Seule la livraison s'ajoute, annoncée à l'avance.</p></article>
+      <article class="lf-card"><header><%- icon('star') %><h3>Avis 100 % vérifiés</h3></header><p>Seul un client livré peut laisser un avis. Nous ne pouvons ni en écrire, ni en modifier.</p></article>
+      <article class="lf-card"><header><%- icon('receipt') %><h3>Traçabilité totale</h3></header><p>Chaque commande a une référence unique et un historique complet de chaque échange.</p></article>
+      <article class="lf-card accent"><header><%- icon('pin') %><h3>Une vraie entreprise</h3></header><p><%= [settings.company_address, settings.company_phone].filter(Boolean).join(' · ') || 'Un dépôt, une équipe, des interlocuteurs identifiés dans le chat.' %><% if (settings.legal_rcs) { %><br><%= settings.legal_rcs %><% } %></p></article>
+    </div>
+
+    <% if (stats.n) { %>
+      <div class="lf-head">
+        <div class="lf-score"><strong><%= String(stats.avg).replace('.', ',') %></strong><span class="lf-stars"><%= '★'.repeat(Math.round(stats.avg)) %><span class="off"><%= '★'.repeat(5 - Math.round(stats.avg)) %></span></span><span class="lf-text"><%= stats.n %> avis vérifiés</span></div>
+        <a href="/avis" class="lf-link">Lire tous les avis <%- arrow %></a>
+      </div>
+      <div class="lf-reviews">
+        <% reviews.slice(0, 3).forEach(function (r) { %>
+          <figure class="lf-review">
+            <span class="lf-stars"><%= '★'.repeat(r.rating) %><span class="off"><%= '★'.repeat(5 - r.rating) %></span></span>
+            <blockquote>« <%= r.comment %> »</blockquote>
+            <figcaption><strong><%= r.name %></strong><% if (r.city) { %> · <%= r.city %><% } %><span class="verified">✔ Achat vérifié</span></figcaption>
+          </figure>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="lf-empty">
+        <span class="lf-stars" aria-label="5 étoiles">★★★★★</span>
+        <p class="lf-text" style="font-size:13px"><strong style="color:var(--lf-ink)">Ici, pas de faux avis.</strong> Les avis apparaissent uniquement après une livraison réelle, laissés par le client lui-même depuis son espace. Soyez parmi les premiers à nous noter&nbsp;!</p>
+      </div>
+    <% } %>
   </div>
 </section>
 
 <!-- ============ FAQ ============ -->
-<section class="section-xl" id="faq">
-  <div class="container faq-wrap">
-    <div class="reveal">
-      <p class="kicker dark">Questions fréquentes</p>
-      <h2 class="display">Tout savoir avant de commander</h2>
-      <p class="muted">Une autre question ? Passez commande sans engagement : notre équipe vous répond dans le chat.</p>
-      <img class="faq-photo" src="/static/media/photos/flammes-sm.jpg" alt="" loading="lazy">
+<section class="lf-section" id="faq">
+  <div class="lf-wrap lf-faq">
+    <div>
+      <span class="lf-label">Questions fréquentes</span>
+      <h2 class="lf-h2">Tout savoir avant de commander</h2>
+      <p class="lf-text">Une autre question ? Passez commande sans engagement : notre équipe vous répond dans le chat.</p>
     </div>
-    <div class="faq">
-      <details class="reveal"><summary>Qu'est-ce qu'un stère ?</summary><p>Un stère correspond à 1 m³ de bûches d'un mètre empilées (vides compris). Une fois recoupées en 50 cm, elles occupent environ 0,8 m³ ; en 33 cm environ 0,7 m³ ; en 25 cm environ 0,6 m³. C'est normal : les bûches courtes s'empilent plus serré.</p></details>
-      <details class="reveal"><summary>Comment savoir si le bois est vraiment sec ?</summary><p>Un bois sec a moins de 20 % d'humidité : il est plus léger, sonne clair quand on cogne deux bûches et présente des fentes aux extrémités. À la livraison, vous pouvez le vérifier avec un humidimètre (une dizaine d'euros en magasin de bricolage).</p></details>
-      <details class="reveal"><summary>Quand dois-je payer ?</summary><p>Jamais à la commande. Le montant total (produits + livraison) est d'abord confirmé dans le chat, puis les modalités officielles vous sont envoyées par message système. Nous ne demandons jamais de paiement par carte cadeau, crypto-monnaie ou sur le compte personnel d'un employé.</p></details>
-      <details class="reveal"><summary>Combien coûte la livraison ?</summary><p>Elle dépend de la distance et du volume. Elle est calculée par notre équipe et affichée dans votre chat avant toute validation. Le retrait au dépôt est gratuit.</p></details>
-      <details class="reveal"><summary>Bûches ou granulés : que choisir ?</summary><p>Les bûches conviennent aux cheminées, inserts et poêles à bois : c'est l'énergie la moins chère. Les granulés sont réservés aux poêles et chaudières à granulés : plus pratiques (alimentation automatique) et très réguliers.</p></details>
-      <details class="reveal"><summary>Comment stocker mon bois ?</summary><p>Sous abri ventilé, surélevé du sol (palettes) et à l'abri de la pluie, côté le plus exposé au vent. Les granulés se stockent au sec, à l'intérieur, sacs fermés.</p></details>
+    <div class="lf-faq-list">
+      <details><summary>Qu'est-ce qu'un stère ?</summary><p>Un stère correspond à 1 m³ de bûches d'un mètre empilées (vides compris). Une fois recoupées en 50 cm, elles occupent environ 0,8 m³ ; en 33 cm environ 0,7 m³ ; en 25 cm environ 0,6 m³. C'est normal : les bûches courtes s'empilent plus serré.</p></details>
+      <details><summary>Comment savoir si le bois est vraiment sec ?</summary><p>Un bois sec a moins de 20 % d'humidité : il est plus léger, sonne clair quand on cogne deux bûches et présente des fentes aux extrémités. À la livraison, vous pouvez le vérifier avec un humidimètre (une dizaine d'euros en magasin de bricolage).</p></details>
+      <details><summary>Quand dois-je payer ?</summary><p>Jamais à la commande. Le montant total (produits + livraison) est d'abord confirmé dans le chat, puis les modalités officielles vous sont envoyées par message système. Nous ne demandons jamais de paiement par carte cadeau, crypto-monnaie ou sur le compte personnel d'un employé.</p></details>
+      <details><summary>Combien coûte la livraison ?</summary><p>Elle dépend de la distance et du volume. Elle est calculée par notre équipe et affichée dans votre chat avant toute validation. Le retrait au dépôt est gratuit.</p></details>
+      <details><summary>Bûches ou granulés : que choisir ?</summary><p>Les bûches conviennent aux cheminées, inserts et poêles à bois : c'est l'énergie la moins chère. Les granulés sont réservés aux poêles et chaudières à granulés : plus pratiques (alimentation automatique) et très réguliers.</p></details>
+      <details><summary>Comment se passe un devis de chalet ?</summary><p>Décrivez votre projet depuis la fiche du chalet (surface, usage, terrain). Notre équipe vous répond dans votre chat, vous pouvez y envoyer plans et photos, puis vous recevez un devis détaillé, gratuit et sans engagement.</p></details>
     </div>
   </div>
 </section>
 
 <!-- ============ APPEL FINAL ============ -->
-<section class="final-cta">
-  <img src="/static/media/photos/foret.jpg" alt="" class="final-bg" loading="lazy" data-parallax>
-  <div class="final-shade"></div>
-  <div class="container final-inner reveal">
-    <h2 class="display light">Prêt pour un hiver bien au chaud&nbsp;?</h2>
-    <p>Commandez en quelques minutes. Notre équipe s'occupe du reste, directement dans votre chat.</p>
-    <a href="/catalogue" class="btn btn-lg btn-fire">Commander mon bois</a>
+<section class="lf-dark lf-section lf-final">
+  <div class="lf-media-bg"><img src="/static/media/photos/foret-pins.jpg" alt="" loading="lazy"></div>
+  <div class="lf-final-inner lf-rel">
+    <h2 class="lf-h2">Prêt pour un hiver bien au chaud&nbsp;?</h2>
+    <p class="lf-text-lg">Commandez en quelques minutes. Notre équipe s'occupe du reste, directement dans votre chat.</p>
+    <div style="padding-top:8px"><a href="/catalogue" class="btn btn-lg">Commander mon bois</a></div>
   </div>
 </section>
 

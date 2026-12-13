@@ -2,21 +2,31 @@
 <footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <div class="brand brand-footer"><img src="/static/img/logo.svg" alt="" width="30" height="30"><span><%= siteName %></span></div>
-      <p class="muted">Bois de chauffage, de construction et de menuiserie. Commandez en ligne, finalisez avec notre équipe.</p>
+      <a class="brand brand-footer" href="/"><img src="/static/img/logo.svg" alt="" width="30" height="30"><span><%= siteName %></span></a>
+      <p>Bois de chauffage, bois de construction, poêles et chalets dans les Landes. Commandez en ligne, finalisez avec notre équipe.</p>
     </div>
     <div>
       <h4>Contact officiel</h4>
       <% var contacts = [settings.company_phone, settings.company_email, settings.company_address].filter(Boolean); %>
-      <% if (contacts.length) { %><p><% contacts.forEach(function (c, i) { %><%= c %><% if (i < contacts.length - 1) { %><br><% } %><% }) %></p><% } else { %><p>Écrivez-nous depuis le chat de votre commande.</p><% } %>
-      <p class="muted"><%= settings.opening_hours %></p>
+      <% if (contacts.length) { contacts.forEach(function (c) { %><p><%= c %></p><% }) } else { %><p>Écrivez-nous depuis le chat de votre commande.</p><% } %>
+      <% if (settings.opening_hours) { %><p><%= settings.opening_hours %></p><% } %>
     </div>
     <div>
       <h4>Liens</h4>
-      <p><a href="/catalogue">Catalogue</a><br><a href="/comment-ca-marche">Comment commander</a><br><a href="/securite">Sécurité &amp; anti-arnaque</a><br><a href="/avis">Avis clients vérifiés</a><br><a href="/credits">Crédits photos &amp; vidéos</a></p>
+      <ul class="footer-links">
+        <li><a href="/catalogue">Catalogue</a></li>
+        <li><a href="/comment-ca-marche">Comment commander</a></li>
+        <li><a href="/securite">Sécurité &amp; anti-arnaque</a></li>
+        <li><a href="/avis">Avis clients vérifiés</a></li>
+        <li><a href="/cgv">Conditions générales de vente</a></li>
+        <li><a href="/mentions-legales">Mentions légales</a> &amp; <a href="/confidentialite">Confidentialité</a></li>
+      </ul>
     </div>
   </div>
-  <div class="container footer-bottom muted">© <%= new Date().getFullYear() %> <%= siteName %> — Toute commande et tout paiement se font uniquement via ce site et ses canaux officiels.</div>
+  <div class="container">
+    <% if (settings.legal_name) { %><p class="footer-bottom footer-legal"><%= [settings.legal_name, settings.legal_form, settings.legal_rcs].filter(Boolean).join(' · ') %></p><% } %>
+    <p class="footer-bottom">© <%= new Date().getFullYear() %> <%= siteName %>. Toute commande et tout paiement se font uniquement via ce site et ses canaux officiels.</p>
+  </div>
 </footer>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 <script src="/static/js/main.js"></script>

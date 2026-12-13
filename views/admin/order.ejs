@@ -36,7 +36,7 @@
         <ul class="risks">
           <% risks.forEach(function (r) { %><li class="risk risk-<%= r.level %>"><%= r.text %></li><% }) %>
         </ul>
-        <p class="small muted">Client inscrit le <%= u.formatDate(client.created_at) %> · IP commande : <%= order.ip || '—' %></p>
+        <p class="small muted">Client inscrit le <%= u.formatDate(client.created_at) %> · IP commande : <%= order.ip || '-' %></p>
         <p class="small">✉ <%= client.email %> · ☎ <%= client.phone %></p>
       </div>
 
@@ -107,7 +107,7 @@
 
       <div class="card pad">
         <h2 class="h3"><%= order.delivery_mode === 'retrait' ? 'Retrait au dépôt' : 'Livraison' %></h2>
-        <p class="small">Contact : <%= order.contact_name %> — <%= order.contact_phone %></p>
+        <p class="small">Contact : <%= order.contact_name %>, <%= order.contact_phone %></p>
         <% if (order.notes) { %><p class="small muted pre"><%= order.notes %></p><% } %>
         <form method="post" action="/admin/commandes/<%= order.reference %>/livraison" class="form compact">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">

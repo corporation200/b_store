@@ -38,6 +38,11 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false,
   strictTransportSecurity: config.cookieSecure,
 }));
+app.use((req, res, next) => {
+  // Le site n'utilise ni caméra, ni micro, ni géolocalisation, ni paiement intégré au navigateur.
+  res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+  next();
+});
 app.use(compression());
 
 app.use('/static', express.static(path.join(__dirname, 'public'), { maxAge: config.isProd ? '7d' : 0 }));

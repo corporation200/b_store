@@ -8,6 +8,7 @@ const chat = require('../chat');
 const { requireStaff, requireAdmin, csrfCheck } = require('../middleware');
 const { productUpload, validateUploaded } = require('../uploads');
 const { restoreStock } = require('./shop');
+const sec = require('../security');
 const {
   ORDER_STATUSES, PAYMENT_STATUSES, CLOSED_STATUSES, formatPrice, isBundledImage, parsePrice, slugify, str, isEmail, isPhone, toDate,
 } = require('../utils');
@@ -32,7 +33,13 @@ router.get('/', (req, res) => {
     FROM orders o JOIN users u ON u.id = o.user_id
     WHERE o.status NOT IN ('livree','annulee')
     ORDER BY unread DESC, o.updated_at DESC LIMIT 15`).all();
-  res.render('admin/dashboard', { title: 'Tableau de bord', stats, waiting });
+  const settings = db.getSettings();
+  const missing = [];
+  if (!settings.company_phone) missing.push('le téléphone');
+  if (!settings.company_email) missing.push('l\'e-mail');
+  if (!settings.host_info) missing.push('l\'hébergeur du site');
+  if (!settings.mediator_info) missing.push('le médiateur de la consommation');
+  res.render('admin/dashboard', { title: 'Tableau de bord', stats, waiting, missing });
 });
 
 // ---------------- Commandes ----------------
@@ -153,7 +160,7 @@ router.post('/commandes/:ref/frais', loadOrder, (req, res) => {
   if (order.payment_status === 'paye') { req.flash('error', 'Commande déjà payée : montant verrouillé.'); return res.redirect(back); }
   const total = order.subtotal + fee;
   db.prepare("UPDATE orders SET delivery_fee = ?, total = ?, updated_at = datetime('now') WHERE id = ?").run(fee, total, order.id);
-  chat.logEvent(order.id, req.user.id, 'frais', `Frais de livraison : ${formatPrice(fee)} — total ${formatPrice(total)}`);
+  chat.logEvent(order.id, req.user.id, 'frais', `Frais de livraison : ${formatPrice(fee)}, total ${formatPrice(total)}`);
   chat.postMessage(order, null, `Frais de livraison fixés à ${formatPrice(fee)}.\nMontant total à régler : ${formatPrice(total)}.`);
   chat.notifyOrderUpdate(order, { deliveryFee: formatPrice(fee), total: formatPrice(total) });
   req.flash('success', 'Frais de livraison enregistrés.');
@@ -174,7 +181,7 @@ router.post('/commandes/:ref/devis', loadOrder, (req, res) => {
   db.tx(() => {
     db.prepare("UPDATE orders SET subtotal = ?, total = ?, updated_at = datetime('now') WHERE id = ?").run(amount, total, order.id);
     db.prepare('UPDATE order_items SET unit_price = ?, line_total = ? * quantity WHERE order_id = ?').run(amount, amount, order.id);
-    chat.logEvent(order.id, req.user.id, 'devis', `Devis : ${formatPrice(amount)} — total ${formatPrice(total)}`);
+    chat.logEvent(order.id, req.user.id, 'devis', `Devis : ${formatPrice(amount)}, total ${formatPrice(total)}`);
   });
   chat.postMessage(order, null,
     `Devis officiel : ${formatPrice(amount)} TTC.` + (detail ? `\n\nDétail :\n${detail}` : '') +
@@ -192,7 +199,7 @@ router.post('/commandes/:ref/livraison', loadOrder, (req, res) => {
   if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { req.flash('error', 'Date invalide.'); return res.redirect(`/admin/commandes/${order.reference}`); }
   db.prepare("UPDATE orders SET delivery_city = ?, delivery_address = ?, delivery_date_wish = ?, updated_at = datetime('now') WHERE id = ?")
     .run(city || null, address || null, date || null, order.id);
-  chat.logEvent(order.id, req.user.id, 'livraison', `Lieu : ${city} ${address} — date : ${date || 'à définir'}`);
+  chat.logEvent(order.id, req.user.id, 'livraison', `Lieu : ${city} ${address}, date : ${date || 'à définir'}`);
   chat.postMessage(order, null, `Livraison confirmée :\nLieu : ${[address, city].filter(Boolean).join(', ') || 'à préciser'}\nDate : ${date ? date.split('-').reverse().join('/') : 'à définir'}`);
   req.flash('success', 'Informations de livraison enregistrées.');
   res.redirect(`/admin/commandes/${order.reference}`);
@@ -209,7 +216,7 @@ router.post('/commandes/:ref/instructions-paiement', loadOrder, (req, res) => {
   const order = chat.getOrderByRef(req.params.ref);
   const s = db.getSettings();
   chat.postMessage(order, null,
-    `Modalités de paiement officielles — référence à indiquer : ${order.reference}\nMontant : ${formatPrice(order.total)}\n\n${s.payment_instructions}`);
+    `Modalités de paiement officielles. Référence à indiquer : ${order.reference}\nMontant : ${formatPrice(order.total)}\n\n${s.payment_instructions}`);
   chat.logEvent(order.id, req.user.id, 'paiement', 'Instructions de paiement officielles envoyées');
   res.redirect(`/admin/commandes/${order.reference}`);
 });
@@ -298,9 +305,44 @@ function saveProduct(req, res, next) {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(p.name, slug, p.description, p.category_id, p.unit, p.price, p.stock, p.min_qty, p.active, p.featured, p.on_quote, p.image);
   }
+  const changes = existing && existing.price !== p.price ? `, prix ${formatPrice(existing.price)} → ${formatPrice(p.price)}` : '';
+  sec.logEvent(req, 'product_saved', { detail: `${p.name}${existing ? '' : ' (nouveau)'}${changes}` });
   req.flash('success', 'Produit enregistré.');
   res.redirect('/admin/produits');
 }
+
+// Modification rapide des prix et des stocks depuis la liste des produits.
+router.post('/produits/tarifs', (req, res) => {
+  const all = db.prepare('SELECT id, name, price, stock, on_quote FROM products').all();
+  const upd = db.prepare('UPDATE products SET price = ?, stock = ? WHERE id = ?');
+  const errors = [];
+  const changed = [];
+  db.tx(() => {
+    for (const prod of all) {
+      const rawPrice = req.body['price_' + prod.id];
+      const rawStock = req.body['stock_' + prod.id];
+      if (rawPrice === undefined && rawStock === undefined) continue;
+      let price = prod.price;
+      if (!prod.on_quote && typeof rawPrice === 'string') {
+        price = parsePrice(rawPrice);
+        if (price === null) { errors.push(`Prix invalide pour « ${prod.name} ».`); continue; }
+      }
+      let stock = prod.stock;
+      if (typeof rawStock === 'string') {
+        stock = rawStock.trim() === '' ? null : Number(rawStock);
+        if (stock !== null && (!Number.isInteger(stock) || stock < 0)) { errors.push(`Stock invalide pour « ${prod.name} ».`); continue; }
+      }
+      if (price !== prod.price || stock !== prod.stock) {
+        upd.run(price, stock, prod.id);
+        changed.push(prod.price !== price ? `${prod.name} : ${formatPrice(prod.price)} → ${formatPrice(price)}` : `${prod.name} : stock ${prod.stock ?? '-'} → ${stock ?? '-'}`);
+      }
+    }
+  });
+  if (changed.length) sec.logEvent(req, 'product_saved', { detail: 'Modification rapide : ' + changed.join(' ; ') });
+  errors.forEach((e) => req.flash('error', e));
+  req.flash(changed.length ? 'success' : 'info', changed.length ? `${changed.length} produit(s) mis à jour.` : 'Aucun changement.');
+  res.redirect('/admin/produits');
+});
 
 router.post('/produits', uploadProductImage, csrfCheck, saveProduct);
 router.post('/produits/:id', uploadProductImage, csrfCheck, saveProduct);
@@ -310,11 +352,13 @@ router.post('/produits/:id/supprimer', (req, res) => {
   const used = db.prepare('SELECT 1 FROM order_items WHERE product_id = ? LIMIT 1').get(id);
   if (used) {
     db.prepare('UPDATE products SET active = 0 WHERE id = ?').run(id);
+    sec.logEvent(req, 'product_deleted', { detail: `Produit n°${id} masqué` });
     req.flash('info', 'Produit présent dans des commandes : il a été masqué au lieu d\'être supprimé.');
   } else {
     const p = db.prepare('SELECT image FROM products WHERE id = ?').get(id);
     if (p && p.image && !isBundledImage(p.image)) fs.unlink(path.join(config.productUploads, p.image), () => {});
     db.prepare('DELETE FROM products WHERE id = ?').run(id);
+    sec.logEvent(req, 'product_deleted', { detail: `Produit n°${id} supprimé` });
     req.flash('success', 'Produit supprimé.');
   }
   res.redirect('/admin/produits');
@@ -382,8 +426,9 @@ router.post('/utilisateurs/personnel', requireAdmin, async (req, res, next) => {
   const phone = str(req.body.phone, 20);
   const password = typeof req.body.password === 'string' ? req.body.password : '';
   const role = req.body.role === 'admin' ? 'admin' : 'staff';
-  if (name.length < 2 || !isEmail(email) || !isPhone(phone) || password.length < 10) {
-    req.flash('error', 'Champs invalides (mot de passe : 10 caractères minimum pour le personnel).');
+  const weak = sec.passwordProblem(password, { email, name, minLength: 10 });
+  if (name.length < 2 || !isEmail(email) || !isPhone(phone) || weak) {
+    req.flash('error', weak ? `Mot de passe refusé : ${weak} (10 caractères minimum pour le personnel)` : 'Champs invalides : vérifiez le nom, l\'e-mail et le téléphone.');
     return res.redirect('/admin/utilisateurs');
   }
   if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) {
@@ -393,6 +438,7 @@ router.post('/utilisateurs/personnel', requireAdmin, async (req, res, next) => {
   try {
     db.prepare('INSERT INTO users (name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?)')
       .run(name, email, phone, await bcrypt.hash(password, 12), role);
+    sec.logEvent(req, 'staff_created', { email, detail: role });
     req.flash('success', `Compte ${role === 'admin' ? 'administrateur' : 'personnel'} créé pour ${name}.`);
     res.redirect('/admin/utilisateurs');
   } catch (err) { next(err); }
@@ -403,6 +449,8 @@ router.post('/utilisateurs/:id/role', requireAdmin, (req, res) => {
   const role = ['client', 'staff', 'admin'].includes(req.body.role) ? req.body.role : null;
   if (!role || id === req.user.id) { req.flash('error', 'Modification impossible.'); return res.redirect('/admin/utilisateurs'); }
   db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, id);
+  sec.revokeSessions(id); // le compte doit se reconnecter avec ses nouveaux droits
+  sec.logEvent(req, 'role_changed', { detail: `Utilisateur n°${id} → ${role}` });
   req.flash('success', 'Rôle modifié.');
   res.redirect('/admin/utilisateurs');
 });
@@ -413,25 +461,79 @@ router.post('/utilisateurs/:id/bloquer', requireAdmin, (req, res) => {
   const u = db.prepare('SELECT blocked FROM users WHERE id = ?').get(id);
   if (u) {
     db.prepare('UPDATE users SET blocked = ?, blocked_reason = ? WHERE id = ?').run(u.blocked ? 0 : 1, u.blocked ? null : str(req.body.reason, 200), id);
-    if (!u.blocked) db.prepare("DELETE FROM sessions WHERE json_extract(sess, '$.userId') = ?").run(id);
+    if (!u.blocked) sec.revokeSessions(id);
+    sec.logEvent(req, 'user_blocked', { detail: `Utilisateur n°${id} ${u.blocked ? 'débloqué' : 'bloqué'}` });
     req.flash('success', u.blocked ? 'Compte débloqué.' : 'Compte bloqué et déconnecté.');
   }
   res.redirect('/admin/utilisateurs');
 });
 
 // ---------------- Paramètres (admin) ----------------
-const SETTING_KEYS = ['company_phone', 'company_email', 'company_address', 'opening_hours', 'delivery_zones', 'payment_instructions', 'security_notice'];
+const SETTING_KEYS = ['company_phone', 'company_email', 'company_address', 'opening_hours', 'delivery_zones', 'payment_instructions', 'security_notice',
+  'legal_name', 'legal_form', 'legal_rcs', 'legal_siret', 'legal_director', 'host_info', 'mediator_info'];
 
 router.get('/parametres', requireAdmin, (req, res) => {
   res.render('admin/settings', { title: 'Paramètres' });
 });
 
+const SETTING_LABELS = {
+  company_phone: 'téléphone', company_email: 'e-mail', company_address: 'adresse', opening_hours: 'horaires', delivery_zones: 'zones de livraison',
+  payment_instructions: 'modalités de paiement', security_notice: 'bandeau de sécurité', legal_name: 'dénomination', legal_form: 'forme juridique',
+  legal_rcs: 'RCS', legal_siret: 'SIRET', legal_director: 'directeur de publication', host_info: 'hébergeur', mediator_info: 'médiateur',
+};
+
 router.post('/parametres', requireAdmin, (req, res) => {
+  const values = {};
   for (const key of SETTING_KEYS) {
-    if (typeof req.body[key] === 'string') db.setSetting(key, req.body[key].trim().slice(0, 4000));
+    if (typeof req.body[key] === 'string') values[key] = req.body[key].trim().slice(0, 4000);
   }
-  req.flash('success', 'Paramètres enregistrés.');
+  const errors = [];
+  if (values.company_phone && !isPhone(values.company_phone)) errors.push('Numéro de téléphone invalide (exemple : 06 12 34 56 78 ou +33 6 12 34 56 78).');
+  if (values.company_email && !isEmail(values.company_email)) errors.push('Adresse e-mail invalide (exemple : contact@gmail.com).');
+  if (errors.length) {
+    return res.status(400).render('admin/settings', { title: 'Paramètres', errors, settings: { ...res.locals.settings, ...values } });
+  }
+  const before = db.getSettings();
+  const changed = [];
+  for (const [key, value] of Object.entries(values)) {
+    if (before[key] !== value) { db.setSetting(key, value); changed.push(SETTING_LABELS[key] || key); }
+  }
+  if (changed.length) sec.logEvent(req, 'settings_changed', { detail: changed.join(', ') });
+  req.flash('success', changed.length ? 'Paramètres enregistrés : ils sont déjà visibles sur le site.' : 'Aucun changement.');
   res.redirect('/admin/parametres');
+});
+
+// ---------------- Journal de sécurité (admin) ----------------
+router.get('/securite', requireAdmin, (req, res) => {
+  const type = typeof req.query.type === 'string' && sec.EVENT_LABELS[req.query.type] ? req.query.type : '';
+  const events = db.prepare(`SELECT e.*, u.name AS user_name, u.role AS user_role FROM security_events e
+    LEFT JOIN users u ON u.id = e.user_id ${type ? 'WHERE e.type = ?' : ''} ORDER BY e.id DESC LIMIT 300`).all(...(type ? [type] : []));
+  const locked = db.prepare('SELECT id, name, email, locked_until FROM users WHERE locked_until > ? ORDER BY locked_until DESC').all(Date.now());
+  const count = (sql) => db.prepare(sql).get().n;
+  const stats = {
+    failed24: count("SELECT COUNT(*) AS n FROM security_events WHERE type = 'login_failed' AND created_at > datetime('now','-1 day')"),
+    locked24: count("SELECT COUNT(*) AS n FROM security_events WHERE type = 'login_locked' AND created_at > datetime('now','-1 day')"),
+    staffSessions: count(`SELECT COUNT(*) AS n FROM sessions s JOIN users u ON u.id = json_extract(s.sess, '$.userId')
+      WHERE u.role IN ('staff','admin') AND s.expires > ${Date.now()}`),
+  };
+  res.render('admin/security', { title: 'Sécurité', events, locked, stats, type, labels: sec.EVENT_LABELS });
+});
+
+router.post('/securite/:id/deverrouiller', requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  db.prepare('UPDATE users SET locked_until = NULL, failed_logins = 0 WHERE id = ?').run(id);
+  sec.logEvent(req, 'user_blocked', { detail: `Utilisateur n°${id} déverrouillé manuellement` });
+  req.flash('success', 'Compte déverrouillé.');
+  res.redirect('/admin/securite');
+});
+
+// Déconnecte tous les comptes du personnel (sauf soi-même) : en cas de doute sur un poste ou un téléphone perdu.
+router.post('/securite/deconnecter-personnel', requireAdmin, (req, res) => {
+  db.prepare(`DELETE FROM sessions WHERE sid != ? AND json_extract(sess, '$.userId') IN (SELECT id FROM users WHERE role IN ('staff','admin'))`)
+    .run(req.sessionID);
+  sec.logEvent(req, 'logout', { detail: 'Déconnexion forcée de tout le personnel' });
+  req.flash('success', 'Tous les autres comptes du personnel ont été déconnectés.');
+  res.redirect('/admin/securite');
 });
 
 module.exports = router;

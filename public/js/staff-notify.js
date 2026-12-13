@@ -16,11 +16,11 @@
   }
 
   socket.on('order:new', function (d) {
-    toast('Nouvelle commande ' + d.reference, d.client + ' — ' + d.total, '/admin/commandes/' + encodeURIComponent(d.reference));
+    toast('Nouvelle commande ' + d.reference, d.client + ' · ' + d.total, '/admin/commandes/' + encodeURIComponent(d.reference));
   });
   socket.on('notify', function (d) {
     var current = onOrderPage && onOrderPage.getAttribute('data-ref');
     if (current === d.reference) return;
-    toast('Message — ' + d.reference, d.from + ' : ' + d.preview, '/admin/commandes/' + encodeURIComponent(d.reference));
+    toast('Message : ' + d.reference, d.from + ' : ' + d.preview, '/admin/commandes/' + encodeURIComponent(d.reference));
   });
 })();

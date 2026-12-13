@@ -1,0 +1,80 @@
+<%- include('partials/header') %>
+<% var societe = settings.legal_name || siteName; %>
+<section class="container section narrow legal-page">
+  <p class="kicker dark">Informations légales</p>
+  <h1>Conditions générales de vente</h1>
+  <p class="muted">En vigueur au <%= cgvDate %>.</p>
+
+  <nav class="legal-toc" aria-label="Sommaire">
+    <a href="#art1">1. Vendeur</a><a href="#art2">2. Champ d'application</a><a href="#art3">3. Produits</a><a href="#art4">4. Prix</a>
+    <a href="#art5">5. Commande</a><a href="#art6">6. Devis</a><a href="#art7">7. Paiement</a><a href="#art8">8. Livraison et retrait</a>
+    <a href="#art9">9. Réception</a><a href="#art10">10. Rétractation</a><a href="#art11">11. Garanties</a><a href="#art12">12. Responsabilité</a>
+    <a href="#art13">13. Données personnelles</a><a href="#art14">14. Litiges</a>
+  </nav>
+
+  <h2 id="art1">Article 1 : Vendeur</h2>
+  <p>Le site est édité par <strong><%= societe %></strong><% if (settings.legal_form) { %>, <%= settings.legal_form %><% } %><% if (settings.company_address) { %>, dont le siège est situé <%= settings.company_address %><% } %><% if (settings.legal_rcs) { %>, immatriculée sous le numéro <%= settings.legal_rcs %><% } %><% if (settings.legal_siret) { %> (SIRET <%= settings.legal_siret %>)<% } %>, ci-après « le Vendeur ».</p>
+  <p>Contact : <%= [settings.company_phone, settings.company_email].filter(Boolean).join(' · ') || 'depuis le chat de votre commande' %><% if (settings.opening_hours) { %> (<%= settings.opening_hours %>)<% } %>.</p>
+
+  <h2 id="art2">Article 2 : Champ d'application</h2>
+  <p>Les présentes conditions générales de vente (CGV) s'appliquent à toutes les ventes conclues sur ce site entre le Vendeur et toute personne, consommateur ou professionnel, ci-après « le Client ». Toute commande ou demande de devis implique l'acceptation sans réserve des présentes CGV, que le Client reconnaît avoir lues avant de valider sa commande. Les CGV applicables sont celles en vigueur à la date de la commande.</p>
+
+  <h2 id="art3">Article 3 : Produits</h2>
+  <p>Le Vendeur propose du bois de chauffage, des granulés et bûches compressées, du bois de construction, des planches et lambris, des poutres, des poêles et foyers à bois, ainsi que des chalets et abris en bois sur devis. Les caractéristiques essentielles de chaque produit sont présentées sur sa fiche.</p>
+  <p>Les photos sont des illustrations non contractuelles : le bois étant un matériau naturel, la couleur, les nœuds, le veinage et les dimensions peuvent légèrement varier. Le bois de chauffage est vendu au stère (volume de 1 m³ de bûches d'un mètre empilées). Une fois recoupées en 50, 33 ou 25 cm, les bûches occupent un volume apparent plus faible, ce qui est normal.</p>
+  <p>Les produits sont proposés dans la limite des stocks disponibles. En cas d'indisponibilité après la commande, le Client en est informé dans le chat et peut choisir entre un délai supplémentaire, un produit équivalent ou l'annulation sans frais.</p>
+
+  <h2 id="art4">Article 4 : Prix</h2>
+  <p>Les prix sont indiqués en euros, toutes taxes comprises (TTC), hors frais de livraison. Les frais de livraison dépendent de la distance et du volume ; ils sont communiqués au Client dans le chat de sa commande <strong>avant tout paiement</strong> et ajoutés au montant total. Le prix facturé est celui en vigueur au moment de la commande.</p>
+
+  <h2 id="art5">Article 5 : Commande</h2>
+  <p>Pour commander, le Client crée un compte, ajoute les produits à son panier puis remplit le formulaire de commande (coordonnées, livraison ou retrait, date souhaitée). Après validation, une référence unique est attribuée à la commande et le Client accède à un chat privé avec le personnel du Vendeur.</p>
+  <p>Le personnel confirme dans ce chat la disponibilité, les frais de livraison, la date et le montant total. <strong>La vente est conclue lorsque le Client accepte ce montant total</strong>, en le confirmant dans le chat ou en procédant au paiement. Le Client peut annuler en ligne sa commande tant qu'elle n'a pas été confirmée.</p>
+  <p>Le Vendeur peut refuser une commande en cas de litige antérieur, de demande anormale ou d'informations manifestement erronées.</p>
+
+  <h2 id="art6">Article 6 : Produits sur devis (chalets et abris)</h2>
+  <p>Les chalets, chalets en kit et abris de jardin sont fabriqués selon les besoins du Client. Le Client décrit son projet depuis la fiche du produit ; le Vendeur établit un devis gratuit et sans engagement, transmis dans le chat. Le devis précise le prix TTC, le contenu de la prestation (fabrication, livraison, montage), les délais et, le cas échéant, l'acompte demandé. Sauf mention contraire, il est valable 30 jours.</p>
+  <p>La vente est conclue à l'acceptation du devis par le Client. Les démarches d'urbanisme (déclaration préalable, permis de construire) restent à la charge du Client, qui peut être accompagné par le Vendeur.</p>
+
+  <h2 id="art7">Article 7 : Paiement</h2>
+  <p>Aucun paiement n'est demandé au moment de la commande. Une fois le montant total confirmé, les modalités de paiement officielles sont transmises par un message système du chat. Les moyens acceptés sont :</p>
+  <ul>
+    <li>le virement bancaire sur un compte ouvert <strong>au nom de <%= societe %></strong> ;</li>
+    <li>les espèces ou la carte bancaire au dépôt ou à la livraison, lorsque cela a été convenu dans le chat.</li>
+  </ul>
+  <p><strong>Le Vendeur ne demande jamais de paiement sur un compte au nom d'un particulier, par carte cadeau, par coupon prépayé ou par crypto-monnaie.</strong> Toute demande de ce type ne provient pas du Vendeur et doit être signalée. Le statut « payé » n'est enregistré qu'après réception effective des fonds.</p>
+
+  <h2 id="art8">Article 8 : Livraison et retrait</h2>
+  <p><%= settings.delivery_zones || 'La zone de livraison est précisée dans le chat de la commande.' %></p>
+  <p>La date de livraison est fixée d'un commun accord dans le chat. Sauf accord différent, le Vendeur livre au plus tard 30 jours après la conclusion de la vente, conformément à l'article L216-1 du Code de la consommation. En cas de retard, le Client peut, après mise en demeure restée sans effet, résoudre le contrat et obtenir le remboursement des sommes versées.</p>
+  <p>Le bois est déchargé au plus près du lieu indiqué, à condition que l'accès soit possible pour un camion (largeur, pente, portance du sol). Le Client signale les difficultés d'accès lors de la commande ; une photo peut être envoyée dans le chat. Le Client peut aussi retirer sa commande au dépôt, au jour convenu.</p>
+
+  <h2 id="art9">Article 9 : Réception</h2>
+  <p>Le Client vérifie la marchandise à la livraison. En cas de produit manquant, abîmé ou non conforme, il le signale dans le chat dans les meilleurs délais, si possible photos à l'appui. Les risques de perte ou de détérioration sont transférés au Client au moment où il prend physiquement possession des produits.</p>
+
+  <h2 id="art10">Article 10 : Droit de rétractation</h2>
+  <p>Le Client consommateur dispose d'un délai de <strong>14 jours</strong> à compter de la réception des produits pour se rétracter, sans avoir à se justifier (articles L221-18 et suivants du Code de la consommation). Il en informe le Vendeur par une déclaration dénuée d'ambiguïté, dans le chat de la commande ou par écrit.</p>
+  <p>Le Client restitue les produits dans les 14 jours suivant sa décision, dans leur état d'origine ; les frais de retour sont à sa charge. Le Vendeur rembourse les sommes versées, y compris les frais de livraison initiaux (sur la base de la livraison standard), dans les 14 jours suivant la décision de rétractation, ce remboursement pouvant être différé jusqu'à la récupération des produits.</p>
+  <p>Conformément à l'article L221-28 du Code de la consommation, le droit de rétractation ne s'applique pas aux biens confectionnés selon les spécifications du Client ou nettement personnalisés, notamment les chalets et abris réalisés sur mesure.</p>
+
+  <h2 id="art11">Article 11 : Garanties légales</h2>
+  <p>Le Client consommateur bénéficie de la garantie légale de conformité (articles L217-3 et suivants du Code de la consommation) pendant 2 ans à compter de la livraison : il peut obtenir la réparation ou le remplacement du bien, ou à défaut une réduction du prix ou la résolution de la vente. Il bénéficie également de la garantie contre les vices cachés (articles 1641 et suivants du Code civil) pendant 2 ans à compter de leur découverte.</p>
+  <p>Les poêles et foyers bénéficient en outre de la garantie commerciale indiquée sur leur fiche. Leur installation doit être réalisée par un professionnel, dans le respect des normes en vigueur (notamment le DTU 24.1) ; une installation non conforme peut exclure la garantie commerciale, sans priver le Client de ses garanties légales.</p>
+
+  <h2 id="art12">Article 12 : Responsabilité</h2>
+  <p>Le Vendeur n'est pas responsable des dommages résultant d'un mauvais usage des produits, d'un stockage inadapté (bois de chauffage à stocker sous abri et ventilé) ou d'un cas de force majeure. Le bois de construction doit être employé conformément à sa classe d'emploi.</p>
+
+  <h2 id="art13">Article 13 : Données personnelles</h2>
+  <p>Les données collectées sont traitées conformément à notre <a href="/confidentialite">politique de confidentialité</a>.</p>
+
+  <h2 id="art14">Article 14 : Litiges et médiation</h2>
+  <p>En cas de difficulté, le Client contacte d'abord le Vendeur dans le chat de sa commande<% if (settings.company_email) { %> ou à <%= settings.company_email %><% } %>, afin de trouver une solution amiable.</p>
+  <% if (settings.mediator_info) { %>
+  <p>À défaut d'accord, le Client consommateur peut recourir gratuitement au médiateur de la consommation suivant (article L612-1 du Code de la consommation) :</p>
+  <p class="pre"><%= settings.mediator_info %></p>
+  <% } else { %>
+  <p>À défaut d'accord, le Client consommateur peut recourir gratuitement à un médiateur de la consommation (article L612-1 du Code de la consommation), dont les coordonnées lui sont communiquées sur simple demande.</p>
+  <% } %>
+  <p>Les présentes CGV sont soumises au droit français. À défaut de résolution amiable, le litige est porté devant les juridictions compétentes dans les conditions prévues par la loi.</p>
+</section>
+<%- include('partials/footer') %>

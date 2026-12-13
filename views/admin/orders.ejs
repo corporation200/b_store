@@ -22,7 +22,7 @@
           <td data-label="Statut"><span class="status status-<%= o.status %>"><%= u.ORDER_STATUSES[o.status] %></span></td>
           <td data-label="Paiement"><span class="pay pay-<%= o.payment_status %>"><%= u.PAYMENT_STATUSES[o.payment_status] %></span></td>
           <td data-label="Total" class="right"><%= o.is_quote && !o.total ? 'À chiffrer' : u.formatPrice(o.total) %></td>
-          <td data-label="Suivi par"><%= o.staff_name || '—' %></td>
+          <td data-label="Suivi par"><%= o.staff_name || '-' %></td>
           <td class="right"><a class="btn btn-sm" href="/admin/commandes/<%= o.reference %>">Ouvrir<% if (o.unread) { %> <span class="badge badge-light"><%= o.unread %></span><% } %></a></td>
         </tr>
       <% }) %>

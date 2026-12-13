@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+<section class="container section">
+  <div class="section-head">
+    <h1>Sécurité</h1>
+    <form method="post" action="/admin/securite/deconnecter-personnel" data-confirm="Déconnecter tous les autres comptes du personnel ?">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-outline" type="submit">Déconnecter tout le personnel</button>
+    </form>
+  </div>
+  <p class="muted">Protections actives : compte verrouillé 15 minutes après 5 mots de passe erronés, limitation des tentatives par connexion internet, déconnexion du personnel après 2 h d'inactivité, mots de passe chiffrés (bcrypt), jeton anti-falsification sur chaque formulaire, vérification du contenu des photos envoyées.</p>
+
+  <div class="sec-stats">
+    <div class="sec-stat <%= stats.failed24 >= 10 ? 'alert' : '' %>"><strong><%= stats.failed24 %></strong>Mots de passe erronés (24 h)</div>
+    <div class="sec-stat <%= stats.locked24 ? 'alert' : '' %>"><strong><%= stats.locked24 %></strong>Verrouillages de compte (24 h)</div>
+    <div class="sec-stat"><strong><%= stats.staffSessions %></strong>Sessions du personnel ouvertes</div>
+  </div>
+
+  <% if (locked.length) { %>
+    <h2 class="section-title">Comptes verrouillés en ce moment</h2>
+    <div class="card"><table class="table"><tbody>
+      <% locked.forEach(function (l) { %>
+        <tr>
+          <td><strong><%= l.name %></strong> <span class="muted"><%= l.email %></span></td>
+          <td>jusqu'à <%= new Date(l.locked_until).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) %></td>
+          <td class="right"><form method="post" action="/admin/securite/<%= l.id %>/deverrouiller" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm" type="submit">Déverrouiller</button></form></td>
+        </tr>
+      <% }) %>
+    </tbody></table></div>
+  <% } %>
+
+  <h2 class="section-title">Journal (300 derniers événements)</h2>
+  <form class="sec-filter" method="get" action="/admin/securite">
+    <select name="type" aria-label="Filtrer par type">
+      <option value="">Tous les événements</option>
+      <% Object.keys(labels).forEach(function (k) { %><option value="<%= k %>" <%= type === k ? 'selected' : '' %>><%= labels[k] %></option><% }) %>
+    </select>
+    <button class="btn btn-sm" type="submit">Filtrer</button>
+  </form>
+  <% if (!events.length) { %><div class="empty">Aucun événement pour le moment.</div><% } else { %>
+  <div class="card">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Événement</th><th>Compte</th><th>Détail</th><th>Adresse IP</th></tr></thead>
+      <tbody>
+      <% events.forEach(function (e) { %>
+        <tr>
+          <td data-label="Date" class="nowrap"><%= u.formatDate(e.created_at) %></td>
+          <td data-label="Événement"><span class="ev ev-<%= e.type %>"><%= labels[e.type] || e.type %></span></td>
+          <td data-label="Compte"><%= e.user_name || e.email || '-' %><% if (e.user_role && e.user_role !== 'client') { %> <span class="tag tag-inline"><%= e.user_role === 'admin' ? 'Admin' : 'Personnel' %></span><% } %></td>
+          <td data-label="Détail" class="small"><%= e.detail || '' %></td>
+          <td data-label="IP" class="small muted"><%= e.ip || '' %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

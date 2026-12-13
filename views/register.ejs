@@ -15,7 +15,8 @@
         <label>Mot de passe<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
         <label>Confirmation<input type="password" name="password_confirm" required minlength="8" autocomplete="new-password"></label>
       </div>
-      <label class="check"><input type="checkbox" name="accept" value="1" required> J'accepte que mes informations soient utilisées pour traiter mes commandes.</label>
+      <p class="small muted">8 caractères minimum, avec au moins une lettre et un chiffre. Évitez les mots de passe courants ou déjà utilisés ailleurs.</p>
+      <label class="check"><input type="checkbox" name="accept" value="1" required> J'accepte les <a href="/cgv" target="_blank">conditions générales de vente</a> et l'utilisation de mes informations pour traiter mes commandes (<a href="/confidentialite" target="_blank">confidentialité</a>).</label>
       <button class="btn btn-lg btn-block" type="submit">Créer mon compte</button>
     </form>
     <p class="center muted">Déjà inscrit ? <a href="/connexion<%= next ? '?next=' + encodeURIComponent(next) : '' %>">Se connecter</a></p>

@@ -1,7 +1,7 @@
 <article class="card product-card">
   <a href="/produit/<%= p.slug %>" class="product-img">
     <img src="<%= u.imageUrl(p.image, 'sm') %>" alt="<%= p.name %>" loading="lazy">
-    <% if (p.on_quote) { %><span class="tag">Sur devis</span><% } else if (p.stock !== null && p.stock <= 0) { %><span class="tag tag-out">Rupture</span><% } else if (p.stock === null) { %><span class="tag">Sur commande</span><% } %>
+    <% if (p.on_quote) { %><span class="tag tag-quote">Sur devis</span><% } else if (p.stock !== null && p.stock <= 0) { %><span class="tag tag-out">Rupture</span><% } %>
   </a>
   <div class="product-body">
     <% if (p.category_name) { %><div class="eyebrow"><%= p.category_name %></div><% } %>

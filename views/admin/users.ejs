@@ -12,7 +12,7 @@
       <% users.forEach(function (x) { %>
         <tr class="<%= x.blocked ? 'row-muted' : '' %>">
           <td data-label="Nom"><strong><%= x.name %></strong></td>
-          <td data-label="Contact"><%= x.email %><div class="small muted"><%= x.phone %> · IP <%= x.last_ip || '—' %></div></td>
+          <td data-label="Contact"><%= x.email %><div class="small muted"><%= x.phone %> · IP <%= x.last_ip || '-' %></div></td>
           <td data-label="Rôle">
             <% if (x.id === user.id) { %><%= x.role %><% } else { %>
             <form method="post" action="/admin/utilisateurs/<%= x.id %>/role" class="inline">

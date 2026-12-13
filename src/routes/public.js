@@ -51,8 +51,17 @@ router.get('/avis', (req, res) => {
   });
 });
 
-router.get('/credits', (req, res) => {
-  res.render('credits', { title: 'Crédits photos et vidéos', credits: require('../credits.json') });
+// Date d'entrée en vigueur des CGV et de la politique de confidentialité (à changer à chaque modification).
+const LEGAL_DATE = '13 décembre 2026';
+router.get('/cgv', (req, res) => {
+  res.render('cgv', { title: 'Conditions générales de vente', cgvDate: LEGAL_DATE });
+});
+router.get('/confidentialite', (req, res) => {
+  res.render('privacy', { title: 'Politique de confidentialité', cgvDate: LEGAL_DATE });
+});
+
+router.get('/mentions-legales', (req, res) => {
+  res.render('legal', { title: 'Mentions légales' });
 });
 
 router.get('/catalogue', (req, res) => {
